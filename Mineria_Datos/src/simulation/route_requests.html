@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planificador de rutas · Benito Juárez</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>__LEAFLET_CSS__</style>
 <style>
 body{margin:0;font:16px system-ui;color:#173045;background:#f4f7f8}header{padding:1rem 1.5rem;background:#102437;color:white}h1{margin:0}
 main{display:grid;grid-template-columns:minmax(270px,350px) 1fr;height:calc(100vh - 90px)}
@@ -42,6 +42,10 @@ aside{grid-template-rows:auto minmax(0,1fr) auto auto}
 @media(max-width:700px){body{height:auto}main{display:flex;flex-direction:column}.map-panel{order:-1}#map{height:52vh;min-height:310px}aside{display:block}.controls{max-height:60vh}.actions{position:sticky;bottom:0;z-index:600}}
 </style>
 <header><h1>Planificador de rutas</h1>Benito Juárez · Accesos aproximados</header>
+<div id="template-notice" role="status" style="padding:20px">
+  Abriste la plantilla del proyecto. <a href="../../outputs/planificador_rutas_bj.html">Abrir el planificador con el mapa y las rutas</a>.
+</div>
+<style>body:has(#template-notice:not([hidden])) main{display:none}</style>
 <main><aside>
 <div class="tabs"><button id="tab-route" aria-pressed="true">Diseñar ruta</button><button id="tab-operation" aria-pressed="false">Operación por hora</button><button id="tab-network" aria-pressed="false">Líneas y viajes</button></div>
 <div class="controls"><section id="route-panel">
@@ -103,6 +107,7 @@ aside{grid-template-rows:auto minmax(0,1fr) auto auto}
 <label>Intervalo en la hora seleccionada (min) <input id="line-headway" type="number" min="1" max="120" placeholder="Vacío: sin servicio"></label>
 <div class="pick"><button type="button" id="save-headway">Guardar intervalo</button><button type="button" id="delete-line">Quitar línea</button></div>
 <button type="button" id="export-network">Exportar datos de líneas</button>
+<label>Abrir red guardada <input type="file" id="import-network" accept=".json,application/json"></label>
 <p id="network-status" role="status"></p>
 </details>
 <small>Red piloto en un sentido por línea. Esperas estimadas y horarios de prueba. Los transbordos se permiten en paradas compartidas.</small>
@@ -113,7 +118,8 @@ aside{grid-template-rows:auto minmax(0,1fr) auto auto}
 <div class="time-card" id="time-card" hidden><p id="route-range"></p><p id="route-cost"></p></div>
 <div id="map" aria-label="Trayecto de la ruta"></div></section></main>
 <div id="route-loading" role="status" hidden><div><i class="spin"></i>Calculando el trayecto…</div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- __LEAFLET_LICENSE__ -->
+<script>__LEAFLET_JS__</script>
 <script>
 const data=__ROUTE_DATA__;
 const graph=data.nodes.map(()=>[]);
@@ -211,13 +217,17 @@ const categoryColors={metro:'#ed8a13',metrobus:'#174b32',hospital:'#dc552c',escu
 const categoryNames={metro:'Metro',metrobus:'Metrobús',hospital:'Hospital',escuela:'Escuela'};
 map.createPane('transportLines');
 map.getPane('transportLines').style.zIndex='395';
+const metrobusPane=map.createPane('metrobusLines');
+metrobusPane.style.zIndex='395';
+metrobusPane.style.opacity='.28';
 const transitLayers={};
 for(const [kind,lines] of Object.entries(data.transport_lines)){
   const layer=L.layerGroup();
   transitLayers[kind]=layer;
   for(const [line,positions] of lines){
     L.polyline(positions,{
-      pane:'transportLines',color:categoryColors[kind],opacity:.42,weight:4
+      pane:kind==='metrobus'?'metrobusLines':'transportLines',
+      color:categoryColors[kind],opacity:kind==='metrobus'?1:.42,weight:4
     }).bindTooltip(tooltip(categoryNames[kind]+(line?' · '+line:''))).addTo(layer);
   }
 }
@@ -408,8 +418,14 @@ async function calculate(note=''){
     if(solverWorker){
       try{
         answer=await new Promise((resolve,reject)=>{
-          solverWorker.onmessage=event=>event.data.error?reject(Error(event.data.error)):resolve(event.data);
-          solverWorker.onerror=()=>reject(Error('No se pudo iniciar el cálculo en segundo plano.'));
+          const timeout=setTimeout(()=>reject(Error('El cálculo en segundo plano no respondió.')),12000);
+          solverWorker.onmessage=event=>{
+            clearTimeout(timeout);
+            if(event.data.error)reject(Error(event.data.error));else resolve(event.data);
+          };
+          solverWorker.onerror=()=>{
+            clearTimeout(timeout);reject(Error('No se pudo iniciar el cálculo en segundo plano.'));
+          };
           solverWorker.postMessage({args:[start,end,requirements,scenario]});
         });
       }catch{
@@ -417,7 +433,7 @@ async function calculate(note=''){
       }
     }
     if(!answer){
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      await new Promise(resolve=>setTimeout(resolve,0));
       answer=solveRequest(start,end,requirements,scenario);
     }
   }catch(error){

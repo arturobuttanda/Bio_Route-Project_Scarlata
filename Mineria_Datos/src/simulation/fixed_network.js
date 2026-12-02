@@ -275,3 +275,19 @@ el('export-network').onclick=()=>{
   link.href=url;link.download='red_lineas_benito_juarez.json';link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+el('import-network').onchange=async event=>{
+  const input=event.target, file=input.files[0];
+  if(!file)return;
+  try{
+    const saved=JSON.parse(await file.text());
+    if(saved.schema!==1||saved.version!==data.version||!Array.isArray(saved.lines)
+       || !saved.lines.every(validFixedLine)
+       || new Set(saved.lines.map(line=>line.name)).size!==saved.lines.length){
+      throw Error('La red tiene datos inválidos o corresponde a otra versión del mapa.');
+    }
+    fixedLines=saved.lines;
+    saveFixedLines('Red restaurada · '+fixedLines.length+' líneas.');
+  }catch(error){
+    el('network-status').textContent='No se pudo abrir la red. '+error.message;
+  }finally{input.value='';}
+};

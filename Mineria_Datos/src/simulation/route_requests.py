@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -271,10 +272,21 @@ def main() -> None:
     )
     template = Path(__file__).with_name("route_requests.html").read_text(encoding="utf-8")
     network_js = Path(__file__).with_name("fixed_network.js").read_text(encoding="utf-8")
+    vendor = Path(__file__).with_name("vendor")
+    leaflet_bytes = (vendor / "leaflet.js").read_bytes()
+    if sha256(leaflet_bytes).hexdigest() != "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a":
+        raise ValueError("La copia de Leaflet no coincide con la versión fijada.")
+    leaflet_css = (vendor / "leaflet.css").read_text(encoding="utf-8")
+    leaflet_license = (vendor / "leaflet.LICENSE").read_text(encoding="utf-8")
     script_data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        template.replace("__NETWORK_JS__", network_js).replace("__ROUTE_DATA__", script_data),
+        template.replace('<div id="template-notice"', '<div hidden id="template-notice"')
+        .replace("__LEAFLET_CSS__", leaflet_css)
+        .replace("__LEAFLET_JS__", leaflet_bytes.decode("utf-8"))
+        .replace("__LEAFLET_LICENSE__", leaflet_license)
+        .replace("__NETWORK_JS__", network_js)
+        .replace("__ROUTE_DATA__", script_data),
         encoding="utf-8",
     )
     print(f"Ejemplos precargados: {len(demos)}. Puntos con parada candidata: {len(stop_choices)}.")

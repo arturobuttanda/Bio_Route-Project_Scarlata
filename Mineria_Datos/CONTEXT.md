@@ -5,3 +5,4 @@
 - Piloto lateral hospital `566091fe53dbc2ab`: NSGA-II cubrió 55/427 en dos corredores. Resultados en `outputs/piloto_hospital_lateral_bj`; comparativa en `outputs/comparacion_hospital_bj`. Evidencia en `outputs/evidencia_cobertura_bj`: 13 consultas, 8 niveles lattice, 106 celdas.
 - Pestaña Líneas y viajes con red de 5 líneas, 50 lugares, transbordos en paradas compartidas y horarios editables. Ejemplo y cubo horario en `outputs/red_lineas_bj`; consultas naturales con `pipeline --service-network`. Falta calibración horaria local.
 - Rúbrica, valoración y borrador en `docs/`. Pendientes entregables formales y comprobación visual del visor. Bitácora `CAMBIOS_NOCTURNOS.md`, checkpoints en `tmp/checkpoints/`. Blind Data: usar esquemas y resúmenes, sin inspección directa de archivos espaciales.
+- Visor autónomo con Leaflet integrado, reapertura de redes JSON, respaldo de cálculo y trazado de Metrobús al 28% de opacidad.
