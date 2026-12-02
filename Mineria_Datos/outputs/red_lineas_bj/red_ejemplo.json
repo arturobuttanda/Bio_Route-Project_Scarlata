@@ -1,0 +1,1812 @@
+{
+  "schema": 1,
+  "version": "566091fe53dbc2ab",
+  "lines": [
+    {
+      "name": "Acceso al hospital",
+      "color": "#7048a4",
+      "edges": [
+        10600,
+        1755,
+        1208,
+        8897,
+        1644,
+        1635,
+        289,
+        2385,
+        2389,
+        2392,
+        2394,
+        2387,
+        2382,
+        2381,
+        2378,
+        9109,
+        2377,
+        2375,
+        2372,
+        2369,
+        2367,
+        2365,
+        8486,
+        10750,
+        2362,
+        2337,
+        2336,
+        2334,
+        2333,
+        2349,
+        9991,
+        1038,
+        678,
+        8452,
+        695,
+        482,
+        10133,
+        10433,
+        353,
+        520,
+        9963,
+        9967,
+        9969,
+        9972,
+        9996,
+        10024,
+        10020,
+        9984,
+        10899,
+        177,
+        175,
+        3604,
+        3775,
+        7946,
+        7825,
+        7835,
+        172,
+        4945,
+        7823,
+        235,
+        10468,
+        5137,
+        5173,
+        5040,
+        8735
+      ],
+      "scenario": 0,
+      "headways": [
+        18,
+        10,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18
+      ],
+      "capacity": 100,
+      "cycle": 20.149000000000004,
+      "stops": [
+        {
+          "node": 5058,
+          "access": {
+            "stop:metrobus_stations:Metrobus_estaciones:201:28": [
+              95.2,
+              95.2
+            ]
+          },
+          "travel": 330.36000000000007,
+          "pathIndex": 46
+        },
+        {
+          "node": 5332,
+          "access": {
+            "poi:hospitals:14": [
+              278.1,
+              278.1
+            ]
+          },
+          "travel": 422.6200000000001,
+          "pathIndex": 60
+        },
+        {
+          "node": 2599,
+          "access": {
+            "poi:hospitals:14": [
+              227.1,
+              227.1
+            ],
+            "poi:private_schools:escuelas_privadas:1019:88": [
+              275.7,
+              275.7
+            ]
+          },
+          "travel": 427.23000000000013,
+          "pathIndex": 61
+        },
+        {
+          "node": 2616,
+          "access": {
+            "poi:hospitals:14": [
+              194.6,
+              194.6
+            ],
+            "poi:private_schools:escuelas_privadas:1019:88": [
+              288.8,
+              288.8
+            ]
+          },
+          "travel": 430.17000000000013,
+          "pathIndex": 62
+        },
+        {
+          "node": 2554,
+          "access": {
+            "poi:hospitals:14": [
+              122.3,
+              122.3
+            ],
+            "poi:private_schools:escuelas_privadas:1019:88": [
+              216.5,
+              216.5
+            ],
+            "poi:private_schools:escuelas_privadas:1842:157": [
+              264.7,
+              264.7
+            ]
+          },
+          "travel": 436.72000000000014,
+          "pathIndex": 63
+        },
+        {
+          "node": 2579,
+          "access": {
+            "poi:hospitals:14": [
+              93.9,
+              93.9
+            ]
+          },
+          "travel": 454.47000000000014,
+          "pathIndex": 65
+        }
+      ],
+      "service": [
+        {
+          "hour": "05:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "06:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "07:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "08:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "09:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "10:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "11:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "12:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "13:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "14:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "15:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "16:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "17:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "18:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "19:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "20:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "21:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "22:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "23:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        }
+      ]
+    },
+    {
+      "name": "Corredor escolar",
+      "color": "#087b83",
+      "edges": [
+        10149,
+        6938,
+        278,
+        7790,
+        6908,
+        6905,
+        10178,
+        7118,
+        6844,
+        4527,
+        6952,
+        6901,
+        6977,
+        8594,
+        6887,
+        7081,
+        7356,
+        7345,
+        8020,
+        4528,
+        239,
+        10796,
+        10798,
+        241,
+        7327,
+        4733,
+        4753,
+        4710,
+        4648,
+        4668,
+        4652,
+        1934,
+        1937,
+        8749,
+        10801,
+        1562,
+        1564,
+        1181,
+        7989,
+        1182,
+        1177,
+        7808,
+        7390,
+        8999,
+        7475,
+        9682,
+        9674,
+        8473,
+        8472,
+        1197,
+        1204,
+        7725,
+        9669,
+        1211,
+        9670,
+        1213,
+        1214,
+        8554,
+        1353,
+        1427,
+        1361,
+        1375,
+        1407,
+        1501,
+        1410,
+        1391,
+        1393,
+        10657,
+        1296,
+        1398,
+        2130,
+        2142,
+        2035,
+        2169,
+        2223,
+        1871,
+        431,
+        2064,
+        430,
+        6022,
+        6073
+      ],
+      "scenario": 0,
+      "headways": [
+        18,
+        10,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18
+      ],
+      "capacity": 100,
+      "cycle": 27.964999999999993,
+      "stops": [
+        {
+          "node": 3608,
+          "access": {
+            "poi:private_schools:escuelas_privadas:1850:159": [
+              238.6,
+              238.6
+            ],
+            "poi:private_schools:escuelas_privadas:1921:168": [
+              313.9,
+              313.9
+            ],
+            "poi:private_schools:escuelas_privadas:2265:186": [
+              231.7,
+              231.7
+            ],
+            "poi:private_schools:escuelas_privadas:2398:198": [
+              311.9,
+              311.9
+            ],
+            "poi:private_schools:escuelas_privadas:586:49": [
+              170.3,
+              170.3
+            ],
+            "poi:public_schools:escuelas_privadas:1006:37": [
+              159.4,
+              159.4
+            ],
+            "poi:public_schools:escuelas_privadas:1304:40": [
+              162.5,
+              162.5
+            ],
+            "poi:public_schools:escuelas_privadas:1449:46": [
+              318.3,
+              318.3
+            ],
+            "poi:public_schools:escuelas_privadas:1544:49": [
+              148.1,
+              148.1
+            ],
+            "poi:public_schools:escuelas_privadas:975:35": [
+              288.6,
+              288.6
+            ],
+            "stop:metro_stations:STC_Metro_estaciones_utm14n:111:15": [
+              121.8,
+              121.8
+            ],
+            "stop:metro_stations:STC_Metro_estaciones_utm14n:163:25": [
+              6,
+              6
+            ]
+          },
+          "travel": 156.19,
+          "pathIndex": 24
+        },
+        {
+          "node": 2400,
+          "access": {
+            "poi:osm-medical:way:564477727": [
+              34.360637886988954,
+              34.360637886988954
+            ]
+          },
+          "travel": 160.07,
+          "pathIndex": 25
+        },
+        {
+          "node": 2410,
+          "access": {
+            "poi:osm-medical:node:12462045110": [
+              23.737065970437794,
+              23.737065970437794
+            ]
+          },
+          "travel": 167.79999999999998,
+          "pathIndex": 26
+        },
+        {
+          "node": 960,
+          "access": {
+            "poi:osm-medical:way:1371044944": [
+              45.50601595271375,
+              45.50601595271375
+            ],
+            "poi:osm-medical:way:1371044945": [
+              37.70056709197541,
+              37.70056709197541
+            ]
+          },
+          "travel": 225.68999999999994,
+          "pathIndex": 31
+        },
+        {
+          "node": 699,
+          "access": {
+            "poi:private_schools:escuelas_privadas:212:17": [
+              300.5,
+              300.5
+            ],
+            "poi:private_schools:escuelas_privadas:2244:182": [
+              283,
+              283
+            ],
+            "poi:private_schools:escuelas_privadas:2270:188": [
+              300.5,
+              300.5
+            ],
+            "poi:private_schools:escuelas_privadas:3149:259": [
+              285.2,
+              285.2
+            ],
+            "poi:private_schools:escuelas_privadas:696:61": [
+              300.5,
+              300.5
+            ],
+            "poi:private_schools:escuelas_privadas:762:70": [
+              268.1,
+              268.1
+            ],
+            "poi:public_schools:escuelas_privadas:611:21": [
+              304.3,
+              304.3
+            ],
+            "stop:metro_stations:STC_Metro_estaciones_utm14n:37:1": [
+              17.6,
+              17.6
+            ]
+          },
+          "travel": 552.08,
+          "pathIndex": 62
+        },
+        {
+          "node": 1074,
+          "access": {
+            "poi:private_schools:escuelas_privadas:1308:123": [
+              182.8,
+              182.8
+            ],
+            "poi:private_schools:escuelas_privadas:2705:219": [
+              255.1,
+              255.1
+            ],
+            "poi:private_schools:escuelas_privadas:3277:270": [
+              137.2,
+              137.2
+            ],
+            "poi:private_schools:escuelas_privadas:862:78": [
+              257.3,
+              257.3
+            ],
+            "poi:public_schools:escuelas_privadas:611:21": [
+              260.8,
+              260.8
+            ],
+            "stop:metrobus_stations:Metrobus_estaciones:142:20": [
+              11,
+              11
+            ]
+          },
+          "travel": 629.81,
+          "pathIndex": 73
+        },
+        {
+          "node": 201,
+          "access": {
+            "stop:metrobus_stations:Metrobus_estaciones:143:21": [
+              18.9,
+              18.9
+            ]
+          },
+          "travel": 688.9499999999998,
+          "pathIndex": 81
+        }
+      ],
+      "service": [
+        {
+          "hour": "05:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "06:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "07:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "08:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "09:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "10:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "11:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "12:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "13:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "14:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "15:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "16:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "17:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "18:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "19:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "20:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "21:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "22:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "23:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        }
+      ]
+    },
+    {
+      "name": "Conexión con el Metro",
+      "color": "#9b3e65",
+      "edges": [
+        10149,
+        6938,
+        278,
+        7790,
+        6908,
+        6905,
+        10178,
+        7118,
+        6844,
+        4527,
+        6952,
+        6901,
+        6977,
+        8594,
+        6887,
+        7081,
+        7356,
+        7345,
+        8020,
+        4528,
+        239,
+        10796,
+        10798,
+        241,
+        7327,
+        4733,
+        4753,
+        4710,
+        4648,
+        4668,
+        4652,
+        1934,
+        1937,
+        8749,
+        10801,
+        1562,
+        1564,
+        1181,
+        7989,
+        1182,
+        1177,
+        7808,
+        7390,
+        8999,
+        7475,
+        9682,
+        9674,
+        8473,
+        8472,
+        1197,
+        1204,
+        7725,
+        9669,
+        1210,
+        9690,
+        1218,
+        7588,
+        2027,
+        43,
+        44,
+        2226,
+        2231,
+        2232,
+        1970,
+        1980,
+        10073,
+        1993,
+        1868,
+        10635,
+        1829,
+        6018,
+        6039
+      ],
+      "scenario": 0,
+      "headways": [
+        18,
+        10,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18
+      ],
+      "capacity": 100,
+      "cycle": 26.467666666666666,
+      "stops": [
+        {
+          "node": 3608,
+          "access": {
+            "poi:private_schools:escuelas_privadas:1850:159": [
+              238.6,
+              238.6
+            ],
+            "poi:private_schools:escuelas_privadas:1921:168": [
+              313.9,
+              313.9
+            ],
+            "poi:private_schools:escuelas_privadas:2265:186": [
+              231.7,
+              231.7
+            ],
+            "poi:private_schools:escuelas_privadas:2398:198": [
+              311.9,
+              311.9
+            ],
+            "poi:private_schools:escuelas_privadas:586:49": [
+              170.3,
+              170.3
+            ],
+            "poi:public_schools:escuelas_privadas:1006:37": [
+              159.4,
+              159.4
+            ],
+            "poi:public_schools:escuelas_privadas:1304:40": [
+              162.5,
+              162.5
+            ],
+            "poi:public_schools:escuelas_privadas:1449:46": [
+              318.3,
+              318.3
+            ],
+            "poi:public_schools:escuelas_privadas:1544:49": [
+              148.1,
+              148.1
+            ],
+            "poi:public_schools:escuelas_privadas:975:35": [
+              288.6,
+              288.6
+            ],
+            "stop:metro_stations:STC_Metro_estaciones_utm14n:111:15": [
+              121.8,
+              121.8
+            ],
+            "stop:metro_stations:STC_Metro_estaciones_utm14n:163:25": [
+              6,
+              6
+            ]
+          },
+          "travel": 156.19,
+          "pathIndex": 24
+        },
+        {
+          "node": 2400,
+          "access": {
+            "poi:osm-medical:way:564477727": [
+              34.360637886988954,
+              34.360637886988954
+            ]
+          },
+          "travel": 160.07,
+          "pathIndex": 25
+        },
+        {
+          "node": 2410,
+          "access": {
+            "poi:osm-medical:node:12462045110": [
+              23.737065970437794,
+              23.737065970437794
+            ]
+          },
+          "travel": 167.79999999999998,
+          "pathIndex": 26
+        },
+        {
+          "node": 960,
+          "access": {
+            "poi:osm-medical:way:1371044944": [
+              45.50601595271375,
+              45.50601595271375
+            ],
+            "poi:osm-medical:way:1371044945": [
+              37.70056709197541,
+              37.70056709197541
+            ]
+          },
+          "travel": 225.68999999999994,
+          "pathIndex": 31
+        },
+        {
+          "node": 201,
+          "access": {
+            "stop:metrobus_stations:Metrobus_estaciones:143:21": [
+              18.9,
+              18.9
+            ]
+          },
+          "travel": 644.03,
+          "pathIndex": 72
+        }
+      ],
+      "service": [
+        {
+          "hour": "05:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "06:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "07:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "08:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "09:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "10:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "11:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "12:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "13:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "14:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "15:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "16:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "17:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "18:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "19:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "20:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "21:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "22:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "23:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        }
+      ]
+    },
+    {
+      "name": "Conexión con Metrobús",
+      "color": "#2462a7",
+      "edges": [
+        10149,
+        6938,
+        278,
+        7790,
+        6908,
+        6905,
+        10178,
+        7118,
+        6844,
+        4527,
+        6952,
+        6901,
+        6977,
+        8594,
+        6887,
+        7081,
+        7356,
+        7345,
+        8020,
+        4528,
+        239,
+        10796,
+        10798,
+        241,
+        7327,
+        4733,
+        4753,
+        4710,
+        4648,
+        4668,
+        4652,
+        1934,
+        1937,
+        8749,
+        10801,
+        1562,
+        1564,
+        1181,
+        7989,
+        1182,
+        1177,
+        7807,
+        7467,
+        3172,
+        1118,
+        217,
+        8745,
+        7378,
+        7380,
+        3122,
+        2568,
+        8092,
+        10729,
+        8094,
+        7476,
+        7469,
+        300,
+        368,
+        301,
+        7475,
+        9682,
+        9674,
+        8473,
+        8472,
+        1197,
+        1204,
+        7725,
+        9669,
+        1210,
+        9690,
+        1218,
+        7588,
+        2027,
+        43,
+        44,
+        2226,
+        2231,
+        2232,
+        1970,
+        1980,
+        10073,
+        1993,
+        1868,
+        10635,
+        1829,
+        6018,
+        6039
+      ],
+      "scenario": 0,
+      "headways": [
+        18,
+        10,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18
+      ],
+      "capacity": 100,
+      "cycle": 28.568666666666665,
+      "stops": [
+        {
+          "node": 3608,
+          "access": {
+            "poi:private_schools:escuelas_privadas:1850:159": [
+              238.6,
+              238.6
+            ],
+            "poi:private_schools:escuelas_privadas:1921:168": [
+              313.9,
+              313.9
+            ],
+            "poi:private_schools:escuelas_privadas:2265:186": [
+              231.7,
+              231.7
+            ],
+            "poi:private_schools:escuelas_privadas:2398:198": [
+              311.9,
+              311.9
+            ],
+            "poi:private_schools:escuelas_privadas:586:49": [
+              170.3,
+              170.3
+            ],
+            "poi:public_schools:escuelas_privadas:1006:37": [
+              159.4,
+              159.4
+            ],
+            "poi:public_schools:escuelas_privadas:1304:40": [
+              162.5,
+              162.5
+            ],
+            "poi:public_schools:escuelas_privadas:1449:46": [
+              318.3,
+              318.3
+            ],
+            "poi:public_schools:escuelas_privadas:1544:49": [
+              148.1,
+              148.1
+            ],
+            "poi:public_schools:escuelas_privadas:975:35": [
+              288.6,
+              288.6
+            ],
+            "stop:metro_stations:STC_Metro_estaciones_utm14n:111:15": [
+              121.8,
+              121.8
+            ],
+            "stop:metro_stations:STC_Metro_estaciones_utm14n:163:25": [
+              6,
+              6
+            ]
+          },
+          "travel": 156.19,
+          "pathIndex": 24
+        },
+        {
+          "node": 2400,
+          "access": {
+            "poi:osm-medical:way:564477727": [
+              34.360637886988954,
+              34.360637886988954
+            ]
+          },
+          "travel": 160.07,
+          "pathIndex": 25
+        },
+        {
+          "node": 2410,
+          "access": {
+            "poi:osm-medical:node:12462045110": [
+              23.737065970437794,
+              23.737065970437794
+            ]
+          },
+          "travel": 167.79999999999998,
+          "pathIndex": 26
+        },
+        {
+          "node": 960,
+          "access": {
+            "poi:osm-medical:way:1371044944": [
+              45.50601595271375,
+              45.50601595271375
+            ],
+            "poi:osm-medical:way:1371044945": [
+              37.70056709197541,
+              37.70056709197541
+            ]
+          },
+          "travel": 225.68999999999994,
+          "pathIndex": 31
+        },
+        {
+          "node": 537,
+          "access": {
+            "poi:private_schools:escuelas_privadas:28:2": [
+              282.9,
+              282.9
+            ],
+            "poi:private_schools:escuelas_privadas:706:62": [
+              271.9,
+              271.9
+            ],
+            "stop:metrobus_stations:Metrobus_estaciones:103:1": [
+              13.5,
+              13.5
+            ]
+          },
+          "travel": 355.71999999999997,
+          "pathIndex": 44
+        },
+        {
+          "node": 201,
+          "access": {
+            "stop:metrobus_stations:Metrobus_estaciones:143:21": [
+              18.9,
+              18.9
+            ]
+          },
+          "travel": 707.06,
+          "pathIndex": 87
+        }
+      ],
+      "service": [
+        {
+          "hour": "05:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "06:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "07:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "08:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "09:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "10:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "11:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "12:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "13:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "14:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "15:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "16:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "17:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "18:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "19:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "20:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "21:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "22:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "23:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        }
+      ]
+    },
+    {
+      "name": "Escuela y transporte",
+      "color": "#86622e",
+      "edges": [
+        10600,
+        1755,
+        1208,
+        8897,
+        1644,
+        1635,
+        289,
+        2385,
+        2389,
+        2392,
+        2394,
+        2387,
+        2382,
+        2381,
+        2378,
+        9109,
+        2377,
+        2375,
+        2372,
+        2369,
+        2367,
+        2365,
+        8486,
+        10750,
+        2362,
+        2337,
+        2336,
+        2334,
+        2333,
+        2348,
+        2347,
+        2346,
+        2440,
+        2438,
+        2437,
+        2435,
+        2432,
+        2429,
+        2428,
+        2423,
+        8920,
+        9146,
+        9071,
+        9140,
+        9145,
+        8030,
+        2425,
+        9946,
+        3493,
+        7867,
+        5169,
+        10174,
+        10172,
+        8945,
+        8948,
+        5070,
+        5064,
+        5058,
+        10554,
+        10551,
+        5052,
+        9125,
+        9124,
+        5033,
+        5067,
+        5036,
+        10173,
+        5078,
+        9932,
+        5093,
+        5037,
+        5166,
+        5038,
+        5082,
+        5147,
+        5139,
+        5132,
+        5115,
+        5109,
+        5040,
+        8735
+      ],
+      "scenario": 0,
+      "headways": [
+        18,
+        10,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        10,
+        10,
+        10,
+        18,
+        18,
+        18,
+        18
+      ],
+      "capacity": 100,
+      "cycle": 25.86666666666667,
+      "stops": [
+        {
+          "node": 4544,
+          "access": {
+            "poi:osm-medical:node:4066846460": [
+              20.042407850912078,
+              20.042407850912078
+            ]
+          },
+          "travel": 301.4100000000001,
+          "pathIndex": 41
+        },
+        {
+          "node": 4543,
+          "access": {
+            "poi:osm-medical:node:7393104443": [
+              59.389808260198514,
+              59.389808260198514
+            ]
+          },
+          "travel": 344.7900000000001,
+          "pathIndex": 44
+        },
+        {
+          "node": 5380,
+          "access": {
+            "poi:private_schools:escuelas_privadas:1178:102": [
+              303.2,
+              303.2
+            ],
+            "poi:private_schools:escuelas_privadas:1212:109": [
+              240.2,
+              240.2
+            ],
+            "poi:private_schools:escuelas_privadas:1674:146": [
+              240.2,
+              240.2
+            ],
+            "poi:private_schools:escuelas_privadas:2370:195": [
+              295.5,
+              295.5
+            ],
+            "poi:private_schools:escuelas_privadas:2417:199": [
+              303.2,
+              303.2
+            ],
+            "poi:private_schools:escuelas_privadas:3197:263": [
+              295.5,
+              295.5
+            ],
+            "poi:private_schools:escuelas_privadas:503:41": [
+              303.2,
+              303.2
+            ],
+            "poi:public_schools:escuelas_privadas:2055:66": [
+              253.8,
+              253.8
+            ],
+            "poi:public_schools:escuelas_privadas:667:24": [
+              267.3,
+              267.3
+            ],
+            "stop:metro_stations:STC_Metro_estaciones_utm14n:158:20": [
+              5.5,
+              5.5
+            ]
+          },
+          "travel": 435.91,
+          "pathIndex": 58
+        },
+        {
+          "node": 2568,
+          "access": {
+            "poi:osm-medical:node:4590093701": [
+              30.112273036213615,
+              30.112273036213615
+            ]
+          },
+          "travel": 482.35,
+          "pathIndex": 64
+        },
+        {
+          "node": 2590,
+          "access": {
+            "poi:hospitals:14": [
+              280.3,
+              280.3
+            ],
+            "poi:private_schools:escuelas_privadas:1019:88": [
+              58.4,
+              58.4
+            ],
+            "poi:private_schools:escuelas_privadas:1842:157": [
+              106.7,
+              106.7
+            ]
+          },
+          "travel": 584.5600000000002,
+          "pathIndex": 77
+        },
+        {
+          "node": 2587,
+          "access": {
+            "poi:hospitals:14": [
+              226.6,
+              226.6
+            ],
+            "poi:private_schools:escuelas_privadas:1019:88": [
+              112.1,
+              112.1
+            ],
+            "poi:private_schools:escuelas_privadas:1842:157": [
+              160.3,
+              160.3
+            ]
+          },
+          "travel": 592.6100000000001,
+          "pathIndex": 78
+        },
+        {
+          "node": 2554,
+          "access": {
+            "poi:hospitals:14": [
+              122.3,
+              122.3
+            ],
+            "poi:private_schools:escuelas_privadas:1019:88": [
+              216.5,
+              216.5
+            ],
+            "poi:private_schools:escuelas_privadas:1842:157": [
+              264.7,
+              264.7
+            ]
+          },
+          "travel": 608.2500000000001,
+          "pathIndex": 79
+        },
+        {
+          "node": 2579,
+          "access": {
+            "poi:hospitals:14": [
+              93.9,
+              93.9
+            ]
+          },
+          "travel": 626.0000000000001,
+          "pathIndex": 81
+        }
+      ],
+      "service": [
+        {
+          "hour": "05:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "06:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "07:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "08:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "09:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "10:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "11:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "12:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "13:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "14:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "15:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "16:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "17:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "18:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "19:00",
+          "interval_min": 10,
+          "units": 3,
+          "capacity_nominal_per_hour": 600
+        },
+        {
+          "hour": "20:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "21:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "22:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        },
+        {
+          "hour": "23:00",
+          "interval_min": 18,
+          "units": 2,
+          "capacity_nominal_per_hour": 333
+        }
+      ]
+    }
+  ],
+  "places": {
+    "stop:metrobus_stations:Metrobus_estaciones:201:28": "Miguel Laurent",
+    "poi:hospitals:14": "Hospital General Xoco",
+    "poi:private_schools:escuelas_privadas:1019:88": "\"BRIDGEWAY NORTH AMERICAN SCHOOL\"",
+    "poi:private_schools:escuelas_privadas:1842:157": "BRIDGEWAY NORTH AMERICAN SCHOOL",
+    "poi:private_schools:escuelas_privadas:1850:159": "LICEO INTEGRAL DE FOMENTO EDUCATIVO (LIFE)",
+    "poi:private_schools:escuelas_privadas:1921:168": "\"CENTRO EDUCATIVO JEAN PIAGET\"",
+    "poi:private_schools:escuelas_privadas:2265:186": "CENTRO EDUCATIVO JEAN PIAGET",
+    "poi:private_schools:escuelas_privadas:2398:198": "INSTITUTO PEDAGÓGICO PARA PROBLEMAS DE LENGUAJE, I.A.P.",
+    "poi:private_schools:escuelas_privadas:586:49": "SPONGIES",
+    "poi:public_schools:escuelas_privadas:1006:37": "PRIMARIA GENERAL - ENRIQUE DE OLAVARRIA Y FERRARI",
+    "poi:public_schools:escuelas_privadas:1304:40": "PRIMARIA GENERAL - PROFR. FEDERICO HERRERA MARTINEZ",
+    "poi:public_schools:escuelas_privadas:1449:46": "PRIMARIA GENERAL - AMADO NERVO",
+    "poi:public_schools:escuelas_privadas:1544:49": "PRIMARIA GENERAL - VALENTIN GOMEZ FARIAS",
+    "poi:public_schools:escuelas_privadas:975:35": "SECUNDARIA GENERAL - LEOPOLDO AYALA",
+    "stop:metro_stations:STC_Metro_estaciones_utm14n:111:15": "Mixcoac",
+    "stop:metro_stations:STC_Metro_estaciones_utm14n:163:25": "Mixcoac",
+    "poi:osm-medical:way:564477727": "Hospital San Angel Inn Patriotismo",
+    "poi:osm-medical:node:12462045110": "Consultorio Dental Dra. Muro",
+    "poi:osm-medical:way:1371044944": "GIAES",
+    "poi:osm-medical:way:1371044945": "Centro Urológico",
+    "poi:private_schools:escuelas_privadas:212:17": "INSTITUTO DE LOS NIÑOS",
+    "poi:private_schools:escuelas_privadas:2244:182": "ANDRÉS QUINTANA ROO",
+    "poi:private_schools:escuelas_privadas:2270:188": "RODRIGO ORTEGA OROPEZA",
+    "poi:private_schools:escuelas_privadas:3149:259": "ANDRES QUINTANA ROO",
+    "poi:private_schools:escuelas_privadas:696:61": "INSTITUTO DE LOS NIÑOS",
+    "poi:private_schools:escuelas_privadas:762:70": "COLEGIO ALAMOS",
+    "poi:public_schools:escuelas_privadas:611:21": "PRIMARIA GENERAL - JUAN MONTALVO",
+    "stop:metro_stations:STC_Metro_estaciones_utm14n:37:1": "Xola",
+    "poi:private_schools:escuelas_privadas:1308:123": "CENTRO PEDAGOGICO FROEBEL",
+    "poi:private_schools:escuelas_privadas:2705:219": "MONINA",
+    "poi:private_schools:escuelas_privadas:3277:270": "CENTRO PEDAGOGICO FROEBEL",
+    "poi:private_schools:escuelas_privadas:862:78": "COLEGIO PEDAGOGICO AMERICAS, S.C.",
+    "stop:metrobus_stations:Metrobus_estaciones:142:20": "Las Américas",
+    "stop:metrobus_stations:Metrobus_estaciones:143:21": "Andrés Molina Enríquez",
+    "poi:private_schools:escuelas_privadas:28:2": "CENDI PART CENTINELA DE INFANTES S.C.",
+    "poi:private_schools:escuelas_privadas:706:62": "COLEGIO WALDEN DOS",
+    "stop:metrobus_stations:Metrobus_estaciones:103:1": "La Piedad",
+    "poi:osm-medical:node:4066846460": "Laboratorio Médico Polanco",
+    "poi:osm-medical:node:7393104443": "IMSS Hospital General de Zona 1-A Dr. Rodolfo Antonio de Mucha Macias \"Venados\"",
+    "poi:private_schools:escuelas_privadas:1178:102": "CENTRO DE DESARROLLO INFANTIL CARAMELO",
+    "poi:private_schools:escuelas_privadas:1212:109": "YOLOTZIN",
+    "poi:private_schools:escuelas_privadas:1674:146": "JARDIN DE NIÑOS YOLOTZIN",
+    "poi:private_schools:escuelas_privadas:2370:195": "COLEGIO S. JUAN PABLO II",
+    "poi:private_schools:escuelas_privadas:2417:199": "CENTRO DE DESARROLLO INFANTIL CARAMELO",
+    "poi:private_schools:escuelas_privadas:3197:263": "COLEGIO S JUAN PABLO II",
+    "poi:private_schools:escuelas_privadas:503:41": "CENTRO DE DESARROLLO INFANTIL CARAMELO",
+    "poi:public_schools:escuelas_privadas:2055:66": "PRIMARIA GENERAL - PEDRO ASCENCIO",
+    "poi:public_schools:escuelas_privadas:667:24": "LACTANTE, MATERNAL Y PREESCOLAR - CENDI SEP NO 16 JEAN PIAGET",
+    "stop:metro_stations:STC_Metro_estaciones_utm14n:158:20": "Eje Central",
+    "poi:osm-medical:node:4590093701": "Consultorio sin nombre"
+  }
+}

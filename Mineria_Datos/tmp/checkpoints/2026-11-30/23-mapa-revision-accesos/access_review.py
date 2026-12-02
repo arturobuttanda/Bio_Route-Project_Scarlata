@@ -1,0 +1,112 @@
+"""Genera un mapa local para revisión humana de accesos POI/parada."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from src.ingestion.access_candidates import AccessCandidateReport
+
+
+def build_review_html(candidate_file: Path, output_file: Path, *, overwrite: bool = False) -> int:
+    candidate_file = candidate_file.resolve()
+    output_file = output_file.resolve()
+    if candidate_file == output_file:
+        raise ValueError("La salida HTML debe ser distinta del reporte JSON fuente.")
+    if not candidate_file.is_file():
+        raise FileNotFoundError(f"No se encontró el reporte de candidatos: {candidate_file}")
+    if output_file.exists() and not overwrite:
+        raise FileExistsError(f"Ya existe el mapa de revisión: {output_file}")
+
+    report = AccessCandidateReport.model_validate_json(
+        candidate_file.read_text(encoding="utf-8")
+    )
+    payload = json.dumps(
+        report.model_dump(mode="json"), ensure_ascii=False, separators=(",", ":")
+    )
+    # Evita que etiquetas o nombres de origen puedan cerrar el elemento script.
+    payload = payload.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+    output_file.write_text(_HTML.replace("__ACCESS_REPORT__", payload), encoding="utf-8")
+    return len(report.candidates)
+
+
+_HTML = r'''<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión de accesos · Benito Juárez</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#17202b;background:#f3f6f8}*{box-sizing:border-box}body{margin:0}
+header{height:58px;background:#172b3a;color:white;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+header strong{font-size:17px}header span{font-size:12px;color:#cbd5dd}.layout{height:calc(100vh - 58px);display:grid;grid-template-columns:minmax(310px,390px) 1fr}
+aside{overflow:auto;padding:16px;background:#fff;border-right:1px solid #d7e0e5}#map{height:100%;min-height:420px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 14px}.count{background:#f0f4f6;border-radius:8px;padding:8px;font-size:11px}.count b{display:block;font-size:17px;margin-top:3px}
+label{display:block;font-size:12px;font-weight:650;margin:10px 0 4px}input,select,textarea,button{font:inherit}input[type=search],select,textarea{width:100%;padding:9px;border:1px solid #cbd5dc;border-radius:7px;background:white}textarea{min-height:74px;resize:vertical}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.list{margin-top:10px;border-top:1px solid #e2e8ec}.item{padding:9px 5px;border-bottom:1px solid #e2e8ec;cursor:pointer}.item:hover,.item.active{background:#edf5f8}.item strong{display:block;font-size:12px}.item small{color:#5d6c77;font-size:11px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.card{margin-top:14px;padding:12px;background:#f5f8f9;border:1px solid #dce5e9;border-radius:9px}.card h2{font-size:15px;margin:0 0 8px}.meta{font-size:12px;line-height:1.55;color:#34444f}.warning{font-size:11px;line-height:1.45;background:#fff4d6;padding:8px;border-radius:6px;margin:9px 0;color:#604b13}
+.actions{display:flex;gap:7px;margin-top:10px}.actions button{border:0;border-radius:7px;padding:9px 10px;background:#145b76;color:white;cursor:pointer}.actions button.secondary{background:#e0e8ec;color:#1c3543}.actions button:disabled{opacity:.45;cursor:not-allowed}.hint{font-size:10px;color:#677781;line-height:1.45;margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0;font-size:10px;color:#53636e}.legend span{white-space:nowrap}
+@media(max-width:760px){.layout{grid-template-columns:1fr;grid-template-rows:minmax(310px,45vh) 1fr;height:auto;min-height:calc(100vh - 58px)}#map{grid-row:1}aside{grid-row:2;border-right:0}.layout{display:flex;flex-direction:column}#map{height:45vh;flex:none}aside{overflow:visible}}
+</style></head>
+<body><header><strong>Revisión de accesos · Benito Juárez</strong><span>Decisiones locales en este navegador · no confirma accesos automáticamente</span></header>
+<div class="layout"><aside>
+<div class="meta">Mapa de POI y paradas con su anclaje sugerido más cercano. La ubicación del punto no garantiza que sea una entrada ni que exista continuidad peatonal.</div>
+<div class="legend"><span>🟢 POI dentro de tolerancia</span><span>🔵 Transporte</span><span>🟠 &gt;50 m</span><span>🟣 Componente secundaria</span><span>✔ verificado</span><span>✖ rechazado</span></div>
+<div class="counts"><div class="count">Candidatos<b id="total">0</b></div><div class="count">Revisados<b id="reviewed">0</b></div><div class="count">Pendientes<b id="pending">0</b></div></div>
+<div class="filters"><div><label for="role">Tipo</label><select id="role"><option value="all">Todos</option><option value="poi">Servicios (POI)</option><option value="stop">Transporte</option></select></div><div><label for="snap">Distancia al nodo</label><select id="snap"><option value="all">Todas</option><option value="within">≤ 50 m</option><option value="outside">&gt; 50 m</option></select></div></div>
+<label for="query">Buscar por nombre o ID</label><input id="query" type="search" placeholder="Nombre o identificador">
+<div class="list" id="list"></div>
+<section class="card" id="review" hidden><h2 id="selected-name"></h2><div class="meta" id="selected-meta"></div>
+<div class="warning">El anclaje es automático. Antes de marcar como verificado, comprueba en campo o con evidencia confiable la entrada, cruce, barrera y continuidad de la ruta.</div>
+<label for="decision">Resultado de revisión</label><select id="decision"><option value="pending">Pendiente</option><option value="verified">Verificado con evidencia</option><option value="rejected">Rechazado / anclaje incorrecto</option></select>
+<label for="reviewer">Revisor</label><input id="reviewer" placeholder="Nombre o iniciales">
+<label for="evidence">Notas y referencia de evidencia</label><textarea id="evidence" placeholder="Ej.: entrada por calle…, foto/evidencia…, barrera encontrada…"></textarea>
+<div class="actions"><button id="save">Guardar decisión</button><button class="secondary" id="reset">Limpiar</button></div>
+<div class="hint">Marcar “verificado” requiere revisor y una nota de evidencia. Los cambios se guardan en localStorage de este navegador.</div></section>
+<div class="actions"><button id="export">Exportar decisiones JSON</button><button id="fit" class="secondary">Ver puntos filtrados</button></div>
+<label for="import-file">Reanudar desde decisiones exportadas</label><input id="import-file" type="file" accept="application/json,.json">
+<div class="hint" id="storage-hint">La capa base necesita internet. Los datos de revisión no se envían a un servidor; exporta el JSON y consérvalo como evidencia del equipo.</div>
+</aside><div id="map" aria-label="Mapa de revisión de accesos"></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const report=__ACCESS_REPORT__;const candidates=report.candidates;const summary=report.summary;
+const storageKey='bj-access-review-v1-'+summary.catalog_sha256.slice(0,16)+'-'+summary.walk_graph_sha256.slice(0,16);
+let decisions={},storageAvailable=true;try{decisions=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch{decisions={};storageAvailable=false}
+const map=L.map('map').setView([19.38,-99.16],14);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const markers=new Map();let selected=null;const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const decisionOf=c=>decisions[c.record_id]?.status||'pending';
+function color(c){const d=decisionOf(c);if(d==='verified')return '#168447';if(d==='rejected')return '#bd3540';if(!c.within_tolerance)return '#a45a12';if(!c.in_largest_component)return '#7651a8';return c.role==='stop'?'#1677a8':'#287c61'}
+function filtered(){const role=document.querySelector('#role').value,snap=document.querySelector('#snap').value,q=document.querySelector('#query').value.trim().toLowerCase();return candidates.filter(c=>(role==='all'||c.role===role)&&(snap==='all'||(snap==='within'?c.within_tolerance:!c.within_tolerance))&&(!q||(c.name+' '+c.record_id).toLowerCase().includes(q)))}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(decisions))}catch{storageAvailable=false;document.querySelector('#storage-hint').textContent='El navegador no permite almacenamiento local: las decisiones viven solo en esta sesión. Exporta el JSON antes de cerrar.'}render()}
+function select(c){selected=c;document.querySelector('#review').hidden=false;document.querySelector('#selected-name').textContent=c.name||c.record_id;document.querySelector('#selected-meta').innerHTML=`ID <b>${esc(c.record_id)}</b> · ${c.role==='poi'?'Servicio':'Transporte'} · ${esc(c.kind)}<br>Distancia al nodo: <b>${Number(c.snap_distance_m).toFixed(1)} m</b> · nodo candidato ${esc(c.candidate_walk_node)}<br>Componente ${esc(c.weak_component_id)} (${Number(c.weak_component_nodes).toLocaleString()} nodos) · ${c.in_largest_component?'componente mayor':'componente secundaria'}<br>Estado geográfico: ${c.within_tolerance?'dentro de 50 m':'fuera de 50 m'}`;const d=decisions[c.record_id]||{};document.querySelector('#decision').value=d.status||'pending';document.querySelector('#reviewer').value=d.reviewer||'';document.querySelector('#evidence').value=d.evidence||'';map.setView([c.latitude,c.longitude],17);markers.get(c.record_id)?.openPopup()}
+function render(){document.querySelector('#total').textContent=candidates.length;const reviewed=Object.values(decisions).filter(d=>d.status==='verified'||d.status==='rejected').length;document.querySelector('#reviewed').textContent=reviewed;document.querySelector('#pending').textContent=candidates.length-reviewed;const rows=filtered();const list=document.querySelector('#list');list.replaceChildren();for(const c of rows){const d=decisionOf(c);const div=document.createElement('div');div.className='item'+(selected?.record_id===c.record_id?' active':'');const dot=d==='verified'?'#168447':d==='rejected'?'#bd3540':!c.within_tolerance?'#a45a12':!c.in_largest_component?'#7651a8':c.role==='stop'?'#1677a8':'#287c61';div.innerHTML=`<strong><i class="dot" style="background:${dot}"></i>${esc(c.name||c.record_id)}</strong><small>${esc(c.record_id)} · ${Number(c.snap_distance_m).toFixed(1)} m · ${d==='pending'?'pendiente':d==='verified'?'verificado':'rechazado'}</small>`;div.onclick=()=>select(c);list.append(div)}for(const c of candidates){const m=markers.get(c.record_id);if(rows.includes(c)){if(!map.hasLayer(m))m.addTo(map);m.setStyle({color:color(c),fillColor:color(c)})}else if(map.hasLayer(m))map.removeLayer(m)}}
+for(const c of candidates){const m=L.circleMarker([c.latitude,c.longitude],{radius:c.role==='stop'?7:5,color:color(c),fillColor:color(c),fillOpacity:.8,weight:1}).bindPopup(`<b>${esc(c.name||c.record_id)}</b><br>${esc(c.record_id)} · ${Number(c.snap_distance_m).toFixed(1)} m<br>Anclaje candidato; acceso sin verificar`);m.on('click',()=>select(c));markers.set(c.record_id,m)}
+for(const id of ['role','snap'])document.querySelector('#'+id).addEventListener('change',render);document.querySelector('#query').addEventListener('input',render);
+document.querySelector('#save').onclick=()=>{if(!selected)return;const status=document.querySelector('#decision').value,reviewer=document.querySelector('#reviewer').value.trim(),evidence=document.querySelector('#evidence').value.trim();if(status!=='pending'&&(!reviewer||evidence.length<8)){alert('Para cerrar la revisión indica revisor y una nota o referencia de evidencia (mínimo 8 caracteres).');return}decisions[selected.record_id]={status,reviewer,evidence,reviewed_at:status==='pending'?null:new Date().toISOString()};persist()};
+document.querySelector('#reset').onclick=()=>{if(!selected)return;delete decisions[selected.record_id];persist();select(selected)};
+document.querySelector('#fit').onclick=()=>{const rows=filtered();if(rows.length){const bounds=L.latLngBounds(rows.map(c=>[c.latitude,c.longitude]));map.fitBounds(bounds.pad(.08))}};
+document.querySelector('#export').onclick=()=>{const payload={schema_version:1,generated_at:new Date().toISOString(),candidate_source:{catalog_sha256:summary.catalog_sha256,walk_graph_sha256:summary.walk_graph_sha256,candidate_count:candidates.length},decisions:candidates.map(c=>({record_id:c.record_id,role:c.role,candidate_walk_node:c.candidate_walk_node,snap_distance_m:c.snap_distance_m,in_largest_component:c.in_largest_component,...(decisions[c.record_id]||{status:'pending',reviewer:'',evidence:'',reviewed_at:null})}))};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='access_review_decisions.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+document.querySelector('#import-file').onchange=async event=>{const file=event.target.files?.[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.candidate_source?.catalog_sha256!==summary.catalog_sha256||payload.candidate_source?.walk_graph_sha256!==summary.walk_graph_sha256)throw Error('El archivo pertenece a otra versión de catálogo o red.');if(!Array.isArray(payload.decisions)||payload.decisions.length!==candidates.length)throw Error('El archivo está incompleto o no corresponde a este universo de candidatos.');const known=new Map(candidates.map(c=>[c.record_id,c.role])),next={};for(const d of payload.decisions){if(!known.has(d.record_id)||known.get(d.record_id)!==d.role||next[d.record_id]||!['pending','verified','rejected'].includes(d.status))throw Error('El archivo incluye un registro repetido/desconocido o un estado inválido.');if(d.status!=='pending'&&(!String(d.reviewer||'').trim()||String(d.evidence||'').trim().length<8))throw Error('Hay decisiones cerradas sin revisor o evidencia.');next[d.record_id]={status:d.status,reviewer:d.reviewer||'',evidence:d.evidence||'',reviewed_at:d.reviewed_at||null}}decisions=next;persist();alert('Revisión importada. Revisa el conteo antes de continuar.')}catch(error){alert('No se pudo importar: '+error.message)}event.target.value=''};
+if(!storageAvailable)document.querySelector('#storage-hint').textContent='El navegador no permite almacenamiento local: las decisiones viven solo en esta sesión. Exporta el JSON antes de cerrar.';
+render();</script></body></html>'''
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--candidates", type=Path, default=Path("data/processed/access_candidates.json")
+    )
+    parser.add_argument(
+        "--output", type=Path, default=Path("outputs/access_review_bj.html")
+    )
+    parser.add_argument("--overwrite", action="store_true")
+    args = parser.parse_args()
+    count = build_review_html(args.candidates, args.output, overwrite=args.overwrite)
+    print(json.dumps({"status": "ready", "candidate_count": count, "output": str(args.output)}))
+
+
+if __name__ == "__main__":
+    main()

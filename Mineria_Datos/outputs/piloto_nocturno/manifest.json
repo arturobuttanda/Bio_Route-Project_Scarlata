@@ -1,0 +1,290 @@
+{
+  "run_id": "197e7e563be0e248",
+  "inputs": {
+    "fixture": "synthetic-v1",
+    "evidence:afluencia_357c406ceadd_summary.json": "21e237f1f0e6c91dbd73be168959ce07291c5589018870ddcbc8cf98bbee2ab2",
+    "evidence:profiles_summary.json": "368750f38be323ed4c50b7674db7f9b36c203e6e63386645694860caef95ce82",
+    "evidence:bj_catalog_summary.json": "e174fb59cc8a72075ecbd2192ed29f3c6647c8207fff7a47f133eb5912808e84"
+  },
+  "code_sha256": "efe92b4b1ceeda4b42572a47a4de0e7c0aafe8028420c297dcc5ec8337c554c3",
+  "python_version": "3.11.17",
+  "dependencies": {
+    "networkx": "3.6.1",
+    "pydantic": "2.14.1",
+    "duckdb": "2.0.0",
+    "deap": "1.4.4",
+    "folium": "0.20.0"
+  },
+  "config": {
+    "corridors": [
+      {
+        "corridor_id": "A",
+        "origin_node": 1,
+        "destination_node": 2,
+        "demand_weight": 1.0
+      },
+      {
+        "corridor_id": "B",
+        "origin_node": 4,
+        "destination_node": 5,
+        "demand_weight": 1.0
+      }
+    ],
+    "scenarios": [
+      {
+        "scenario_id": "nominal",
+        "restrictions": []
+      },
+      {
+        "scenario_id": "congestion",
+        "restrictions": [
+          {
+            "edge": [
+              4,
+              5,
+              0
+            ],
+            "reason": "Demora simulada",
+            "closed": false,
+            "time_multiplier": 1.2
+          }
+        ]
+      },
+      {
+        "scenario_id": "cierre",
+        "restrictions": [
+          {
+            "edge": [
+              1,
+              2,
+              0
+            ],
+            "reason": "Cierre simulado",
+            "closed": true,
+            "time_multiplier": 1.0
+          },
+          {
+            "edge": [
+              4,
+              5,
+              0
+            ],
+            "reason": "Cierre simulado",
+            "closed": true,
+            "time_multiplier": 1.0
+          },
+          {
+            "edge": [
+              3,
+              5,
+              0
+            ],
+            "reason": "Cierre simulado",
+            "closed": true,
+            "time_multiplier": 1.0
+          }
+        ]
+      }
+    ],
+    "permanent_exclusions": {
+      "scenario_id": "legal",
+      "restrictions": []
+    },
+    "time_band": "piloto",
+    "demand_basis": "synthetic",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "candidates_per_corridor": 8,
+    "generations": 12,
+    "population": 24,
+    "spea2": true,
+    "pois": [
+      {
+        "poi_id": "P1",
+        "name": "Punto sintético 1",
+        "kind": "hospital",
+        "zone": "zona-1",
+        "source": "fixture",
+        "weight": 1.0,
+        "walk_node": 100,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P2",
+        "name": "Punto sintético 2",
+        "kind": "escuela",
+        "zone": "zona-2",
+        "source": "fixture",
+        "weight": 2.0,
+        "walk_node": 101,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P3",
+        "name": "Punto sintético 3",
+        "kind": "metro",
+        "zone": "zona-1",
+        "source": "fixture",
+        "weight": 3.0,
+        "walk_node": 102,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P4",
+        "name": "Punto sintético 4",
+        "kind": "metrobus",
+        "zone": "zona-2",
+        "source": "fixture",
+        "weight": 1.0,
+        "walk_node": 103,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P5",
+        "name": "Punto sintético 5",
+        "kind": "hospital",
+        "zone": "zona-1",
+        "source": "fixture",
+        "weight": 2.0,
+        "walk_node": 104,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P6",
+        "name": "Punto sintético 6",
+        "kind": "escuela",
+        "zone": "zona-2",
+        "source": "fixture",
+        "weight": 3.0,
+        "walk_node": 105,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P7",
+        "name": "Punto sintético 7",
+        "kind": "metro",
+        "zone": "zona-1",
+        "source": "fixture",
+        "weight": 1.0,
+        "walk_node": 106,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P8",
+        "name": "Punto sintético 8",
+        "kind": "metrobus",
+        "zone": "zona-2",
+        "source": "fixture",
+        "weight": 2.0,
+        "walk_node": 107,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P9",
+        "name": "Punto sintético 9",
+        "kind": "hospital",
+        "zone": "zona-1",
+        "source": "fixture",
+        "weight": 3.0,
+        "walk_node": 108,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P10",
+        "name": "Punto sintético 10",
+        "kind": "escuela",
+        "zone": "zona-2",
+        "source": "fixture",
+        "weight": 1.0,
+        "walk_node": 109,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P11",
+        "name": "Punto sintético 11",
+        "kind": "metro",
+        "zone": "zona-1",
+        "source": "fixture",
+        "weight": 2.0,
+        "walk_node": 110,
+        "access_offset_m": 0.0
+      },
+      {
+        "poi_id": "P12",
+        "name": "Punto sintético 12",
+        "kind": "metrobus",
+        "zone": "zona-2",
+        "source": "fixture",
+        "weight": 3.0,
+        "walk_node": 111,
+        "access_offset_m": 0.0
+      }
+    ],
+    "stops": [
+      {
+        "stop_id": "A-terminal",
+        "arrival": [
+          1,
+          2,
+          0
+        ],
+        "walk_node": 2,
+        "access_offset_m": 0.0
+      },
+      {
+        "stop_id": "A-central",
+        "arrival": [
+          1,
+          3,
+          0
+        ],
+        "walk_node": 3,
+        "access_offset_m": 0.0
+      },
+      {
+        "stop_id": "A-alterna",
+        "arrival": [
+          3,
+          2,
+          0
+        ],
+        "walk_node": 2,
+        "access_offset_m": 0.0
+      },
+      {
+        "stop_id": "B-terminal",
+        "arrival": [
+          4,
+          5,
+          0
+        ],
+        "walk_node": 5,
+        "access_offset_m": 0.0
+      },
+      {
+        "stop_id": "B-central",
+        "arrival": [
+          4,
+          3,
+          0
+        ],
+        "walk_node": 3,
+        "access_offset_m": 0.0
+      },
+      {
+        "stop_id": "B-alterna",
+        "arrival": [
+          3,
+          5,
+          0
+        ],
+        "walk_node": 5,
+        "access_offset_m": 0.0
+      }
+    ]
+  },
+  "elapsed_s": 1.588230700002896
+}

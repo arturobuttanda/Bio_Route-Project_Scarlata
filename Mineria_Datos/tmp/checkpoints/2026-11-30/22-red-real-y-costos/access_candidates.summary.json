@@ -1,0 +1,15 @@
+{
+  "candidate_count": 427,
+  "weak_component_count": 84,
+  "largest_component_nodes": 22293,
+  "poi_count": 371,
+  "stop_count": 56,
+  "within_tolerance_count": 337,
+  "outside_tolerance_count": 90,
+  "candidates_in_largest_component": 420,
+  "max_snap_m": 50.0,
+  "metric_crs": "EPSG:32614",
+  "catalog_sha256": "d60506a0833784414a106145affa7cc93474603ae2d9dfe1811318c25e32ec5c",
+  "walk_graph_sha256": "cb414b09cf66cd56c4f22a43880fe6c48b3f9c03fd8bcf5605017d39181cb065",
+  "access_verified_count": 0
+}

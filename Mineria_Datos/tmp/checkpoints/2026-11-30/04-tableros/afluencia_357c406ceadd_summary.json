@@ -1,0 +1,16 @@
+{
+  "source_url": "https://datos.cdmx.gob.mx/dataset/afluencia-diaria-del-metro-cdmx/resource/0e8ffe58-28bb-4dde-afcd-e5f5b4de4ccb",
+  "sha256": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+  "input_bytes": 21328446,
+  "encoding": "utf-8-sig",
+  "input_rows": 415350,
+  "invalid_rows": 0,
+  "duplicate_rows": 0,
+  "conflict_rows": 0,
+  "accepted_rows": 415350,
+  "first_date": "2021-01-01",
+  "last_date": "2026-10-31",
+  "station_line_pairs": 449,
+  "scope": "Red del Metro de Ciudad de México",
+  "text_normalization": "Reparación reversible de UTF-8 decodificado como Latin-1"
+}

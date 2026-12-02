@@ -1,0 +1,162 @@
+[
+  {
+    "run_id": "627f94f8ab423fa1",
+    "scenario": "demora_simulada",
+    "method": "dijkstra",
+    "plans": 1,
+    "full_plans": 1,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 607.6970000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "627f94f8ab423fa1",
+    "scenario": "demora_simulada",
+    "method": "exact",
+    "plans": 1,
+    "full_plans": 1,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 607.6970000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "627f94f8ab423fa1",
+    "scenario": "demora_simulada",
+    "method": "nsga2",
+    "plans": 3,
+    "full_plans": 3,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 607.6970000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "627f94f8ab423fa1",
+    "scenario": "demora_simulada",
+    "method": "spea2",
+    "plans": 3,
+    "full_plans": 3,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 607.6970000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "627f94f8ab423fa1",
+    "scenario": "nominal",
+    "method": "dijkstra",
+    "plans": 1,
+    "full_plans": 1,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 604.3900000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "627f94f8ab423fa1",
+    "scenario": "nominal",
+    "method": "exact",
+    "plans": 1,
+    "full_plans": 1,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 604.3900000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "627f94f8ab423fa1",
+    "scenario": "nominal",
+    "method": "nsga2",
+    "plans": 3,
+    "full_plans": 3,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 604.3900000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "627f94f8ab423fa1",
+    "scenario": "nominal",
+    "method": "spea2",
+    "plans": 3,
+    "full_plans": 3,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 604.3900000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "65f11c64b769b99d",
+    "scenario": "demora_simulada",
+    "method": "dijkstra",
+    "plans": 1,
+    "full_plans": 1,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 607.6970000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "65f11c64b769b99d",
+    "scenario": "demora_simulada",
+    "method": "exact",
+    "plans": 1,
+    "full_plans": 1,
+    "best_coverage_pct": 11.24,
+    "best_plan_time_s": 737.9889999999998,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "65f11c64b769b99d",
+    "scenario": "demora_simulada",
+    "method": "nsga2",
+    "plans": 21,
+    "full_plans": 21,
+    "best_coverage_pct": 11.24,
+    "best_plan_time_s": 737.9889999999998,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "65f11c64b769b99d",
+    "scenario": "demora_simulada",
+    "method": "spea2",
+    "plans": 21,
+    "full_plans": 21,
+    "best_coverage_pct": 11.24,
+    "best_plan_time_s": 737.9889999999998,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "65f11c64b769b99d",
+    "scenario": "nominal",
+    "method": "dijkstra",
+    "plans": 1,
+    "full_plans": 1,
+    "best_coverage_pct": 5.39,
+    "best_plan_time_s": 604.3900000000001,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "65f11c64b769b99d",
+    "scenario": "nominal",
+    "method": "exact",
+    "plans": 1,
+    "full_plans": 1,
+    "best_coverage_pct": 11.24,
+    "best_plan_time_s": 740.7549999999997,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "65f11c64b769b99d",
+    "scenario": "nominal",
+    "method": "nsga2",
+    "plans": 18,
+    "full_plans": 18,
+    "best_coverage_pct": 11.24,
+    "best_plan_time_s": 740.7549999999997,
+    "routes_over_limit": 0
+  },
+  {
+    "run_id": "65f11c64b769b99d",
+    "scenario": "nominal",
+    "method": "spea2",
+    "plans": 18,
+    "full_plans": 18,
+    "best_coverage_pct": 11.24,
+    "best_plan_time_s": 740.7549999999997,
+    "routes_over_limit": 0
+  }
+]

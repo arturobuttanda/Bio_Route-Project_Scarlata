@@ -1,0 +1,46 @@
+{
+  "output": {
+    "filePath": "repomix-output.xml",
+    "style": "xml",
+    "parsableStyle": true,
+    "headerText": "Benito Juárez Spatial Simulation & Bioinspired Optimization Context Pack",
+    "instructionFilePath": "AGENTS.md",
+    "removeComments": false,
+    "removeEmptyLines": true,
+    "topFilesFirst": [
+      "AGENTS.md",
+      "CONTEXT.md",
+      "pyproject.toml",
+      "config/settings.py",
+      "config/spatial_params.yaml"
+    ]
+  },
+  "include": [
+    "src/**/*.py",
+    "config/**/*.py",
+    "config/**/*.yaml",
+    "tests/**/*.py",
+    "docker/**/*.yml",
+    "docker/**/*.sql",
+    "Makefile",
+    "AGENTS.md",
+    "CONTEXT.md",
+    "pyproject.toml"
+  ],
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "data/**",
+      "*.parquet",
+      "*.geoparquet",
+      "*.gpkg",
+      "*.geojson",
+      "*.graphml",
+      "*.duckdb",
+      "*.osm",
+      ".pytest_cache/**",
+      ".venv/**"
+    ]
+  }
+}

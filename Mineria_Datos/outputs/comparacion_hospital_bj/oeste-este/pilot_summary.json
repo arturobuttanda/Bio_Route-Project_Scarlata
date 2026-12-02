@@ -1,0 +1,35 @@
+{
+  "run_id": "f62ef22e922750cf",
+  "demand_basis": "exploratory",
+  "plan_count": 112,
+  "selected": [
+    {
+      "plan_id": "nominal:dijkstra:None:0-0",
+      "coverage": 0.02810304449648712,
+      "mean_time_s": 508.5500000000001,
+      "overlap_m": 14.95,
+      "feasible": 2
+    },
+    {
+      "plan_id": "nominal:nsga2:42:1-1",
+      "coverage": 0.11943793911007025,
+      "mean_time_s": 705.8950000000002,
+      "overlap_m": 0.0,
+      "feasible": 2
+    },
+    {
+      "plan_id": "demora_simulada:dijkstra:None:0-0",
+      "coverage": 0.02810304449648712,
+      "mean_time_s": 510.15000000000015,
+      "overlap_m": 14.95,
+      "feasible": 2
+    },
+    {
+      "plan_id": "demora_simulada:nsga2:42:1-1",
+      "coverage": 0.11943793911007025,
+      "mean_time_s": 705.8950000000002,
+      "overlap_m": 0.0,
+      "feasible": 2
+    }
+  ]
+}
