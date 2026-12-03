@@ -1,10 +1,6 @@
-# SYSTEM CONTEXT & STATE (Live Document)
+# Contexto del piloto de movilidad
 
-## Current Status
-- **Active Phase:** Fase 10 Completada — Tráfico Vial INFOVIAL, Ruteador Tipo Google Maps y Simulador de Estrés RTP.
-- **Completed Deliverables:**
-  - Tráfico Vial (`src/ingestion/traffic.py`): 226,916 registros INFOVIAL + calibración horaria `AM/Día/PM/Noche` y Nivel de Servicio (LOS) en 11,062 aristas.
-  - Ruteador Tipo Google Maps (`src/export/templates/dashboard.html`): Marcado A→B con clic en mapa (arrastrable), modos Automóvil y Transporte Público, y 4 rutas simultáneas (Rápida, Evitando Riesgos, Eco, Balanceada NSGA-II).
-  - Simulador de Estrés RTP: Estrés configurable (`1.8x`, `2.8x`, `4.0x`) sobre cualquier ruta RTP con Desvío Resiliente y Rediseño Completo.
-  - Basemaps Esri ArcGIS (`Nocturno`, `Satélite`, `Calles`) + respaldo vectorial LSCC.
-- **Architectural Rules:** Blind Data Ingestion strictly enforced. Dual CRS: EPSG:32614 (metric) / EPSG:4326 (web).
+- Benito Juárez, CDMX. Entorno portable Linux (Fedora) y Windows con Python 3.11 (`uv` + `Makefile` multiplataforma + `.gitattributes` LF). Arquitectura modular en capas: `src/etl/` (OSM peatonal, catálogo CDMX, accesos, afluencia Metro), `src/core/` (motor, optimizador NSGA-II/SPEA2, runners), `src/analytics/` (DuckDB `cubes.sql`, 13 consultas OLAP, RAG, `cube_service`, brechas), `src/web/` (dashboards, planificador offline con Leaflet, `fixed_network.js`) y `src/legacy/` (Fases 1–3 históricas).
+- Corrida oficial limpia (`outputs/corrida_final_bj/`, `run_id=8060b0ba42bb1775`): variante hospital lateral, 112 planes, NSGA-II 55/427 (12.88%, 689.23 s) vs Dijkstra 17/427 (3.98%, 549.25 s), 0 excesos >1.5×, 13 consultas OLAP, 106 celdas.
+- Planificador `outputs/planificador_rutas_bj.html` (`make planner` / `python -m src.web.route_requests`): Leaflet offline, importar/exportar red JSON, demanda horaria persistida ida/vuelta. Tablero (`make dashboard` / `python -m src.web.dashboard --service-db`).
+- Calidad verificada: 0 imports obsoletos, 46/46 pruebas en verde (`pytest`), `ruff check` 0 errores, 12/12 RAG PASS (`evaluacion_rag_12.json`). Blind Data: usar solo esquemas y resúmenes JSON.
