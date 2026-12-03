@@ -1,0 +1,91 @@
+{
+  "run_id": "8060b0ba42bb1775",
+  "plan_id": "nominal:nsga2:42:1-1",
+  "passed": 12,
+  "total": 12,
+  "parity_samples": {
+    "direct": {
+      "origin_id": "stop:metrobus_stations:Metrobus_estaciones:201:28",
+      "origin": "Miguel Laurent",
+      "destination_id": "poi:hospitals:14",
+      "destination": "Hospital General Xoco",
+      "hour": 7,
+      "assistant_itinerary": "Miguel Laurent → Hospital General Xoco · 07:00 · 10.2 min estimados · Acceso al hospital · 0 transbordos. Oferta de prueba y accesos aproximados."
+    },
+    "transfer": null
+  },
+  "results": [
+    {
+      "id": "Q01_limite_nominal",
+      "question": "¿Cuál es el límite nominal de tiempo de viaje?",
+      "passed": true,
+      "response_preview": "El límite inclusivo de cada corredor es 1.5 veces el Dijkstra nominal. [corpus#limite]\nUn cierre elimina la arista dirigida. La congestión multiplica su tiempo. La referencia nominal permanece fija. [corpus#escenarios]"
+    },
+    {
+      "id": "Q02_cobertura_metodologia",
+      "question": "¿Cómo funciona la cobertura peatonal?",
+      "passed": true,
+      "response_preview": "Un POI cuenta una vez por plan si puede caminar hasta una parada válida dentro del presupuesto peatonal de la corrida. La cobertura divide el peso cubierto por el peso total elegible. [corpus#cobertura]\n{\"source_url\":\"https://datos.cdmx.gob.mx/dataset/afluencia-diaria-del-metro-cdmx/resource/0e8ffe5"
+    },
+    {
+      "id": "Q03_cubo_cobertura",
+      "question": "¿Cuál es el porcentaje de cobertura en el escenario nominal?",
+      "passed": true,
+      "response_preview": "8 registros. Primeros 8:\n[\n  {\n    \"method\": \"dijkstra\",\n    \"seed\": null,\n    \"plan_id\": \"nominal:dijkstra:None:0-0\",\n    \"coverage_pct\": 3.9812646370023423,\n    \"covered_weight\": 17.0,\n    \"eligible_weight\": 427.0\n  },\n  {\n    \"method\": \"exact\",\n    \"seed\": null,\n    \"plan_id\": \"nominal:exact:None"
+    },
+    {
+      "id": "Q04_cubo_comparacion",
+      "question": "Compara la cobertura de los métodos frente a Dijkstra",
+      "passed": true,
+      "response_preview": "8 registros. Primeros 8:\n[\n  {\n    \"method\": \"dijkstra\",\n    \"seed\": null,\n    \"plan_id\": \"nominal:dijkstra:None:0-0\",\n    \"delta_coverage_pp\": 0.0,\n    \"delta_time_min\": 0.0,\n    \"feasible\": 2,\n    \"expected\": 2\n  },\n  {\n    \"method\": \"exact\",\n    \"seed\": null,\n    \"plan_id\": \"nominal:exact:None:1-"
+    },
+    {
+      "id": "Q05_cubo_brechas_tipo",
+      "question": "¿Cuáles son las brechas de cobertura por tipo de punto?",
+      "passed": true,
+      "response_preview": "4 registros. Primeros 4:\n[\n  {\n    \"kind\": \"escuela\",\n    \"elegibles\": 370,\n    \"cubiertos\": 40,\n    \"sin_cobertura\": 330,\n    \"coverage_pct\": 10.81\n  },\n  {\n    \"kind\": \"metrobus\",\n    \"elegibles\": 30,\n    \"cubiertos\": 5,\n    \"sin_cobertura\": 25,\n    \"coverage_pct\": 16.67\n  },\n  {\n    \"kind\": \"metr"
+    },
+    {
+      "id": "Q06_cubo_servicios_criticos",
+      "question": "¿Cuál es la cobertura de hospitales y servicios críticos?",
+      "passed": true,
+      "response_preview": "57 registros. Primeros 20:\n[\n  {\n    \"name\": \"Hospital General Xoco\",\n    \"kind\": \"hospital\",\n    \"covered\": true\n  },\n  {\n    \"name\": \"Barranca del Muerto\",\n    \"kind\": \"metro\",\n    \"covered\": false\n  },\n  {\n    \"name\": \"Centro Médico\",\n    \"kind\": \"metro\",\n    \"covered\": false\n  },\n  {\n    \"name\":"
+    },
+    {
+      "id": "Q07_cubo_auditoria_limite",
+      "question": "Muestra la auditoría del límite de tiempo de viaje y excesos",
+      "passed": true,
+      "response_preview": "4 registros. Primeros 4:\n[\n  {\n    \"method\": \"dijkstra\",\n    \"rutas\": 2,\n    \"factibles\": 2,\n    \"excesos\": 0,\n    \"nominal_ratio\": 1.0\n  },\n  {\n    \"method\": \"exact\",\n    \"rutas\": 2,\n    \"factibles\": 2,\n    \"excesos\": 0,\n    \"nominal_ratio\": 1.4572\n  },\n  {\n    \"method\": \"nsga2\",\n    \"rutas\": 54,\n "
+    },
+    {
+      "id": "Q08_cubo_sin_servicio_metrobus",
+      "question": "¿Qué estaciones de metrobus quedan sin servicio?",
+      "passed": true,
+      "response_preview": "25 registros. Primeros 20:\n[\n  {\n    \"poi_id\": \"stop:metrobus_stations:Metrobus_estaciones:102:0\",\n    \"name\": \"Nuevo León\",\n    \"kind\": \"metrobus\",\n    \"zone\": \"Benito Juárez\",\n    \"weight\": 1.0\n  },\n  {\n    \"poi_id\": \"stop:metrobus_stations:Metrobus_estaciones:104:2\",\n    \"name\": \"Polifórum\",\n    "
+    },
+    {
+      "id": "Q09_catalogo_hospitales",
+      "question": "¿Cuántos hospitales hay en Benito Juárez?",
+      "passed": true,
+      "response_preview": "1 grupos/registros consultados en el catálogo de Benito Juárez.\n[\n  {\n    \"kind\": \"hospital\",\n    \"records\": 1,\n    \"sources\": 1,\n    \"total_weight\": 1.0\n  }\n]\nAlcance: POI dentro del límite; estaciones dentro del límite más buffer de 500 m. Pesos unitarios; accesos no verificados. No equivale a dem"
+    },
+    {
+      "id": "Q10_historico_metro_2025",
+      "question": "¿Cuál es la tendencia mensual de afluencia del Metro en 2025?",
+      "passed": true,
+      "response_preview": "12 registros; alcance: red completa del Metro CDMX, no alcaldía específica.\n[\n  {\n    \"year\": 2025,\n    \"month\": 1,\n    \"riders\": 96554069\n  },\n  {\n    \"year\": 2025,\n    \"month\": 2,\n    \"riders\": 94273723\n  },\n  {\n    \"year\": 2025,\n    \"month\": 3,\n    \"riders\": 104863384\n  },\n  {\n    \"year\": 2025,\n "
+    },
+    {
+      "id": "Q11_itinerario_red_lineas",
+      "question": "Desde Miguel Laurent hacia Hospital General Xoco a las 07:00",
+      "passed": true,
+      "response_preview": "Miguel Laurent → Hospital General Xoco · 07:00 · 10.2 min estimados · Acceso al hospital · 0 transbordos. Oferta de prueba y accesos aproximados."
+    },
+    {
+      "id": "Q12_datos_insuficientes",
+      "question": "¿Cuál es el precio del boleto en Marte en 2099?",
+      "passed": true,
+      "response_preview": "No encontré evidencia para responder esa pregunta."
+    }
+  ]
+}
