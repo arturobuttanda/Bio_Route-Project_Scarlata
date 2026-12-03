@@ -77,8 +77,16 @@ docker/pgdata/
 # Testing, Linting & Coverage
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .coverage
 htmlcov/
+
+# Context packs & temporary logs
+context_pack.md
+repomix-output.xml
+*.log
+*.tmp
+*.bak
 
 # IDEs
 .vscode/

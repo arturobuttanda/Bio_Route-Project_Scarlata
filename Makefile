@@ -55,7 +55,7 @@ lint:
 	$(RUFF_BIN) format --check .
 
 pack-context:
-	$(PYTHON_BIN) pack_context.py
+	$(PYTHON_BIN) scripts/pack_context.py
 
 clean:
 	$(RM_RF)

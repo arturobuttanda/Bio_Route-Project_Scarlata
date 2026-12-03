@@ -6,7 +6,7 @@ parquet, geojson o datos brutos.
 
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).resolve().parent.parent
 IGNORE_PATTERNS = {
     "data",
     ".venv",
