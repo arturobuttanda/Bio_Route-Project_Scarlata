@@ -1,8 +1,0 @@
-{
-  "limite": "El límite inclusivo de cada corredor es 1.5 veces el Dijkstra nominal.",
-  "cobertura": "Un POI cuenta una vez por plan si puede caminar hasta una parada válida en 400 metros o menos. La cobertura divide su peso por el peso total elegible.",
-  "escenarios": "Un cierre elimina la arista dirigida. La congestión multiplica su tiempo. La referencia nominal permanece fija.",
-  "tiempo": "El tiempo de ruta es la suma de segundos viales. El promedio pondera los corredores factibles por su peso OD y se publica junto al total intentado.",
-  "comparacion": "Dijkstra, NSGA-II y SPEA2 usan la misma red por escenario, paradas y restricciones. El benchmark exacto solo certifica el conjunto acotado de candidatos.",
-  "demanda": "La cobertura ponderada mide acceso potencial a equipamientos. El manifiesto identifica si los pesos son estimados o sintéticos."
-}

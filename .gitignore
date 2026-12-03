@@ -1,0 +1,91 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# C extensions & wheels
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+.venv/
+.pilot-python/
+.pilot-uv-cache/
+.pilot-demo/
+.pilot-deps/
+env/
+venv/
+ENV/
+
+# Spatial & Raw Data files
+data/raw/*
+data/interim/*
+data/processed/*
+data/outputs/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/outputs/.gitkeep
+!data/outputs/qgis/.gitkeep
+*.gpkg
+*.geoparquet
+*.parquet
+*.graphml
+*.geojson
+*.duckdb
+*.sqlite
+*.sqlite3
+*.pbf
+
+# Generated outputs (keep only lightweight reproducible inputs, summaries, and planner)
+outputs/*
+!outputs/access_candidates_seleccionados.json
+!outputs/planificador_rutas_bj.html
+!outputs/red_lineas_bj/
+outputs/red_lineas_bj/*
+!outputs/red_lineas_bj/red_ejemplo.json
+!outputs/corrida_final_bj/
+outputs/corrida_final_bj/*
+!outputs/corrida_final_bj/pilot_summary.json
+!outputs/corrida_final_bj/evaluacion_rag_12.json
+!outputs/corrida_final_bj/metodologia.json
+!outputs/corrida_final_bj/evidencia/
+outputs/corrida_final_bj/evidencia/*
+!outputs/corrida_final_bj/evidencia/consultas_summary.json
+
+# Docker data volume
+docker/pgdata/
+
+# Environment variables & secrets
+.env
+
+# Testing, Linting & Coverage
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,606 @@
+{
+  "run_id": "8060b0ba42bb1775",
+  "plan_id": "nominal:nsga2:42:1-1",
+  "cell_m": 500,
+  "cells": 106,
+  "eligible": 427,
+  "covered": 55,
+  "max_gap": 13,
+  "filters": {
+    "run_id": "8060b0ba42bb1775",
+    "scenario": "nominal",
+    "plan_id": "nominal:nsga2:42:1-1",
+    "reference_plan": "demora_simulada:nsga2:42:1-1",
+    "poi_id": "poi:hospitals:14",
+    "min_coverage": 0.1
+  },
+  "queries": {
+    "brechas_tipo": {
+      "filas": 4,
+      "resultados": [
+        {
+          "kind": "escuela",
+          "elegibles": 370,
+          "cubiertos": 40,
+          "sin_cobertura": 330,
+          "coverage_pct": 10.81
+        },
+        {
+          "kind": "metrobus",
+          "elegibles": 30,
+          "cubiertos": 5,
+          "sin_cobertura": 25,
+          "coverage_pct": 16.67
+        },
+        {
+          "kind": "metro",
+          "elegibles": 26,
+          "cubiertos": 9,
+          "sin_cobertura": 17,
+          "coverage_pct": 34.62
+        },
+        {
+          "kind": "hospital",
+          "elegibles": 1,
+          "cubiertos": 1,
+          "sin_cobertura": 0,
+          "coverage_pct": 100.0
+        }
+      ]
+    },
+    "servicios_criticos": {
+      "filas": 57,
+      "resultados": [
+        {
+          "name": "Hospital General Xoco",
+          "kind": "hospital",
+          "covered": true
+        },
+        {
+          "name": "Barranca del Muerto",
+          "kind": "metro",
+          "covered": false
+        },
+        {
+          "name": "Centro Médico",
+          "kind": "metro",
+          "covered": false
+        },
+        {
+          "name": "Centro Médico",
+          "kind": "metro",
+          "covered": false
+        },
+        {
+          "name": "Coyoacán",
+          "kind": "metro",
+          "covered": false
+        },
+        {
+          "name": "División del Norte",
+          "kind": "metro",
+          "covered": false
+        },
+        {
+          "name": "Ermita",
+          "kind": "metro",
+          "covered": false
+        },
+        {
+          "name": "Eugenia",
+          "kind": "metro",
+          "covered": false
+        },
+        {
+          "name": "General Anaya",
+          "kind": "metro",
+          "covered": false
+        },
+        {
+          "name": "Hospital 20 de Noviembre",
+          "kind": "metro",
+          "covered": false
+        }
+      ]
+    },
+    "auditoria_limite": {
+      "filas": 4,
+      "resultados": [
+        {
+          "method": "dijkstra",
+          "rutas": 2,
+          "factibles": 2,
+          "excesos": 0,
+          "nominal_ratio": 1.0
+        },
+        {
+          "method": "exact",
+          "rutas": 2,
+          "factibles": 2,
+          "excesos": 0,
+          "nominal_ratio": 1.4572
+        },
+        {
+          "method": "nsga2",
+          "rutas": 54,
+          "factibles": 54,
+          "excesos": 0,
+          "nominal_ratio": 1.4572
+        },
+        {
+          "method": "spea2",
+          "rutas": 54,
+          "factibles": 54,
+          "excesos": 0,
+          "nominal_ratio": 1.4572
+        }
+      ]
+    },
+    "cobertura": {
+      "filas": 8,
+      "resultados": [
+        {
+          "method": "dijkstra",
+          "seed": null,
+          "plan_id": "nominal:dijkstra:None:0-0",
+          "coverage_pct": 3.9812646370023423,
+          "covered_weight": 17.0,
+          "eligible_weight": 427.0
+        },
+        {
+          "method": "exact",
+          "seed": null,
+          "plan_id": "nominal:exact:None:1-1",
+          "coverage_pct": 12.88056206088993,
+          "covered_weight": 55.0,
+          "eligible_weight": 427.0
+        },
+        {
+          "method": "nsga2",
+          "seed": 42,
+          "plan_id": "nominal:nsga2:42:1-1",
+          "coverage_pct": 12.88056206088993,
+          "covered_weight": 55.0,
+          "eligible_weight": 427.0
+        },
+        {
+          "method": "nsga2",
+          "seed": 43,
+          "plan_id": "nominal:nsga2:43:1-1",
+          "coverage_pct": 12.88056206088993,
+          "covered_weight": 55.0,
+          "eligible_weight": 427.0
+        },
+        {
+          "method": "nsga2",
+          "seed": 44,
+          "plan_id": "nominal:nsga2:44:1-1",
+          "coverage_pct": 12.88056206088993,
+          "covered_weight": 55.0,
+          "eligible_weight": 427.0
+        },
+        {
+          "method": "spea2",
+          "seed": 42,
+          "plan_id": "nominal:spea2:42:1-1",
+          "coverage_pct": 12.88056206088993,
+          "covered_weight": 55.0,
+          "eligible_weight": 427.0
+        },
+        {
+          "method": "spea2",
+          "seed": 43,
+          "plan_id": "nominal:spea2:43:1-1",
+          "coverage_pct": 12.88056206088993,
+          "covered_weight": 55.0,
+          "eligible_weight": 427.0
+        },
+        {
+          "method": "spea2",
+          "seed": 44,
+          "plan_id": "nominal:spea2:44:1-1",
+          "coverage_pct": 12.88056206088993,
+          "covered_weight": 55.0,
+          "eligible_weight": 427.0
+        }
+      ]
+    },
+    "comparacion": {
+      "filas": 8,
+      "resultados": [
+        {
+          "method": "dijkstra",
+          "seed": null,
+          "plan_id": "nominal:dijkstra:None:0-0",
+          "delta_coverage_pp": 0.0,
+          "delta_time_min": 0.0,
+          "feasible": 2,
+          "expected": 2
+        },
+        {
+          "method": "exact",
+          "seed": null,
+          "plan_id": "nominal:exact:None:1-1",
+          "delta_coverage_pp": 8.899297423887589,
+          "delta_time_min": 2.333083333333332,
+          "feasible": 2,
+          "expected": 2
+        },
+        {
+          "method": "nsga2",
+          "seed": 42,
+          "plan_id": "nominal:nsga2:42:1-1",
+          "delta_coverage_pp": 8.899297423887589,
+          "delta_time_min": 2.333083333333332,
+          "feasible": 2,
+          "expected": 2
+        },
+        {
+          "method": "nsga2",
+          "seed": 43,
+          "plan_id": "nominal:nsga2:43:1-1",
+          "delta_coverage_pp": 8.899297423887589,
+          "delta_time_min": 2.333083333333332,
+          "feasible": 2,
+          "expected": 2
+        },
+        {
+          "method": "nsga2",
+          "seed": 44,
+          "plan_id": "nominal:nsga2:44:1-1",
+          "delta_coverage_pp": 8.899297423887589,
+          "delta_time_min": 2.333083333333332,
+          "feasible": 2,
+          "expected": 2
+        },
+        {
+          "method": "spea2",
+          "seed": 42,
+          "plan_id": "nominal:spea2:42:1-1",
+          "delta_coverage_pp": 8.899297423887589,
+          "delta_time_min": 2.333083333333332,
+          "feasible": 2,
+          "expected": 2
+        },
+        {
+          "method": "spea2",
+          "seed": 43,
+          "plan_id": "nominal:spea2:43:1-1",
+          "delta_coverage_pp": 8.899297423887589,
+          "delta_time_min": 2.333083333333332,
+          "feasible": 2,
+          "expected": 2
+        },
+        {
+          "method": "spea2",
+          "seed": 44,
+          "plan_id": "nominal:spea2:44:1-1",
+          "delta_coverage_pp": 8.899297423887589,
+          "delta_time_min": 2.333083333333332,
+          "feasible": 2,
+          "expected": 2
+        }
+      ]
+    },
+    "sin_servicio": {
+      "filas": 372,
+      "resultados": [
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1030:89",
+          "name": "COLEGIO LA FLORIDA",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1033:90",
+          "name": "INSTITUTO FRAY JUAN DE ZUMÁRRAGA",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1042:91",
+          "name": "COLEGIO MILITARIZADO MODERNO ALARID",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1043:92",
+          "name": "INSTITUTO SIMÓN BOLÍVAR",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1047:93",
+          "name": "COLEGIO AVANTE",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1051:94",
+          "name": "INSTITUTO TÉCNICO Y CULTURAL",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1056:95",
+          "name": "LOGOS",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1058:96",
+          "name": "NUEVO CONTINENTE",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1084:97",
+          "name": "CENTRO EDUCACIONAL WALTER C.BUCHANAN",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        },
+        {
+          "poi_id": "poi:private_schools:escuelas_privadas:1104:99",
+          "name": "ESCUELA MEXICANA AMERICANA",
+          "kind": "escuela",
+          "zone": "Benito Juárez",
+          "weight": 1.0
+        }
+      ]
+    },
+    "factibilidad": {
+      "filas": 2,
+      "resultados": [
+        {
+          "corridor": "acceso-hospital",
+          "status": "feasible",
+          "reference_s": 454.47000000000014,
+          "scenario_s": 662.2500000000001,
+          "limit_s": 681.7050000000002
+        },
+        {
+          "corridor": "oeste-este",
+          "status": "feasible",
+          "reference_s": 644.03,
+          "scenario_s": 716.2199999999996,
+          "limit_s": 966.045
+        }
+      ]
+    },
+    "margen": {
+      "filas": 2,
+      "resultados": [
+        {
+          "corridor": "acceso-hospital",
+          "status": "feasible",
+          "margin_min": 0.3242500000000007,
+          "nominal_ratio": 1.4571918938543795
+        },
+        {
+          "corridor": "oeste-este",
+          "status": "feasible",
+          "margin_min": 4.1637500000000065,
+          "nominal_ratio": 1.1120910516590836
+        }
+      ]
+    },
+    "cambio_cobertura": {
+      "filas": 0,
+      "resultados": []
+    },
+    "traslape": {
+      "filas": 56,
+      "resultados": [
+        {
+          "plan_id": "nominal:exact:None:1-1",
+          "method": "exact",
+          "seed": null,
+          "overlap_m": 0.0,
+          "coverage": 0.1288056206088993,
+          "mean_time_s": 689.2349999999999
+        },
+        {
+          "plan_id": "nominal:nsga2:42:1-1",
+          "method": "nsga2",
+          "seed": 42,
+          "overlap_m": 0.0,
+          "coverage": 0.1288056206088993,
+          "mean_time_s": 689.2349999999999
+        },
+        {
+          "plan_id": "nominal:nsga2:43:1-1",
+          "method": "nsga2",
+          "seed": 43,
+          "overlap_m": 0.0,
+          "coverage": 0.1288056206088993,
+          "mean_time_s": 689.2349999999999
+        },
+        {
+          "plan_id": "nominal:nsga2:44:1-1",
+          "method": "nsga2",
+          "seed": 44,
+          "overlap_m": 0.0,
+          "coverage": 0.1288056206088993,
+          "mean_time_s": 689.2349999999999
+        },
+        {
+          "plan_id": "nominal:spea2:42:1-1",
+          "method": "spea2",
+          "seed": 42,
+          "overlap_m": 0.0,
+          "coverage": 0.1288056206088993,
+          "mean_time_s": 689.2349999999999
+        },
+        {
+          "plan_id": "nominal:spea2:43:1-1",
+          "method": "spea2",
+          "seed": 43,
+          "overlap_m": 0.0,
+          "coverage": 0.1288056206088993,
+          "mean_time_s": 689.2349999999999
+        },
+        {
+          "plan_id": "nominal:spea2:44:1-1",
+          "method": "spea2",
+          "seed": 44,
+          "overlap_m": 0.0,
+          "coverage": 0.1288056206088993,
+          "mean_time_s": 689.2349999999999
+        },
+        {
+          "plan_id": "nominal:nsga2:42:1-2",
+          "method": "nsga2",
+          "seed": 42,
+          "overlap_m": 0.0,
+          "coverage": 0.1053864168618267,
+          "mean_time_s": 659.2049999999997
+        },
+        {
+          "plan_id": "nominal:nsga2:43:1-2",
+          "method": "nsga2",
+          "seed": 43,
+          "overlap_m": 0.0,
+          "coverage": 0.1053864168618267,
+          "mean_time_s": 659.2049999999997
+        },
+        {
+          "plan_id": "nominal:nsga2:44:1-2",
+          "method": "nsga2",
+          "seed": 44,
+          "overlap_m": 0.0,
+          "coverage": 0.1053864168618267,
+          "mean_time_s": 659.2049999999997
+        }
+      ]
+    },
+    "paradas": {
+      "filas": 4,
+      "resultados": [
+        {
+          "name": "Hospital General Xoco",
+          "poi_id": "poi:hospitals:14",
+          "corridor": "acceso-hospital",
+          "stop_id": "cercana:hospitals:14:276311601:276310747:0"
+        },
+        {
+          "name": "Hospital General Xoco",
+          "poi_id": "poi:hospitals:14",
+          "corridor": "acceso-hospital",
+          "stop_id": "cercana:hospitals:14:276311816:276311601:0"
+        },
+        {
+          "name": "Hospital General Xoco",
+          "poi_id": "poi:hospitals:14",
+          "corridor": "acceso-hospital",
+          "stop_id": "cercana:hospitals:14:276312063:276311816:0"
+        },
+        {
+          "name": "Hospital General Xoco",
+          "poi_id": "poi:hospitals:14",
+          "corridor": "acceso-hospital",
+          "stop_id": "cercana:hospitals:14:3617844343:276311149:0"
+        }
+      ]
+    },
+    "mas_rapido": {
+      "filas": 1,
+      "resultados": [
+        {
+          "plan_id": "nominal:nsga2:42:1-3",
+          "method": "nsga2",
+          "seed": 42,
+          "coverage": 0.10304449648711944,
+          "mean_time_s": 653.9599999999997
+        }
+      ]
+    },
+    "estabilidad": {
+      "filas": 2,
+      "resultados": [
+        {
+          "scenario": "nominal",
+          "time_band": "exploratorio_accesos_sin_verificar",
+          "method": "nsga2",
+          "selected_count": 3,
+          "complete_count": 3,
+          "median_coverage_pct": 12.88056206088993,
+          "min_coverage_pct": 12.88056206088993,
+          "max_coverage_pct": 12.88056206088993,
+          "median_time_s": 689.2349999999999,
+          "median_overlap_m": 0.0
+        },
+        {
+          "scenario": "nominal",
+          "time_band": "exploratorio_accesos_sin_verificar",
+          "method": "spea2",
+          "selected_count": 3,
+          "complete_count": 3,
+          "median_coverage_pct": 12.88056206088993,
+          "min_coverage_pct": 12.88056206088993,
+          "max_coverage_pct": 12.88056206088993,
+          "median_time_s": 689.2349999999999,
+          "median_overlap_m": 0.0
+        }
+      ]
+    }
+  },
+  "lattice_metro": [
+    {
+      "snapshot": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+      "nivel": 0,
+      "grupos": 13650,
+      "afluencia": 6417223013
+    },
+    {
+      "snapshot": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+      "nivel": 1,
+      "grupos": 840,
+      "afluencia": 6417223013
+    },
+    {
+      "snapshot": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+      "nivel": 2,
+      "grupos": 11410,
+      "afluencia": 6417223013
+    },
+    {
+      "snapshot": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+      "nivel": 3,
+      "grupos": 70,
+      "afluencia": 6417223013
+    },
+    {
+      "snapshot": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+      "nivel": 4,
+      "grupos": 449,
+      "afluencia": 6417223013
+    },
+    {
+      "snapshot": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+      "nivel": 5,
+      "grupos": 24,
+      "afluencia": 6417223013
+    },
+    {
+      "snapshot": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+      "nivel": 6,
+      "grupos": 215,
+      "afluencia": 6417223013
+    },
+    {
+      "snapshot": "357c406ceadd79351bdbf97b29a8faa1b8f6fe6f6e818560a9b1430941d88904",
+      "nivel": 7,
+      "grupos": 1,
+      "afluencia": 6417223013
+    }
+  ]
+}

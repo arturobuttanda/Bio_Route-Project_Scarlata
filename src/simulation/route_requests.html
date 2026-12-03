@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planificador de rutas · Benito Juárez</title>
+<style>__LEAFLET_CSS__</style>
+<style>
+body{margin:0;font:16px system-ui;color:#173045;background:#f4f7f8}header{padding:1rem 1.5rem;background:#102437;color:white}h1{margin:0}
+main{display:grid;grid-template-columns:minmax(270px,350px) 1fr;height:calc(100vh - 90px)}
+aside{padding:1rem;overflow:auto}label{display:block;margin:.6rem 0}select,input[type=search],button{font:inherit;padding:.4rem}
+select,input[type=search]{width:100%;box-sizing:border-box}button{background:#005e54;color:white;border:0;border-radius:5px;cursor:pointer}
+#points{height:13rem;overflow:auto;background:white;padding:.5rem}#map{min-height:420px}
+*{box-sizing:border-box}
+body{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);font:14px/1.45 system-ui}
+header{padding:14px 20px}h1{font-size:clamp(20px,3vw,27px);letter-spacing:-.025em}
+main{height:auto;min-height:0;grid-template-columns:minmax(300px,350px) minmax(0,1fr)}
+aside{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;padding:0;background:#fff;border-right:1px solid #d6e1e5}
+.tabs,.actions{display:flex;gap:8px;padding:10px 14px;background:#f3f7f8;border-bottom:1px solid #d6e1e5}
+.actions{border:0;border-top:1px solid #d6e1e5}.actions button,.tabs button{flex:1}
+.tabs button,.pick button{background:#e7eff2;color:#173045}
+.tabs [aria-pressed="true"],.pick [aria-pressed="true"]{background:#005e54;color:white}
+.controls{overflow:auto;padding:12px 14px;overscroll-behavior:contain}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick{display:flex;gap:8px;margin:8px 0}.pick button{flex:1}
+select,input[type=search],input[type=number]{border:1px solid #a9bcc7;border-radius:6px;padding:7px;background:#fff;color:inherit}
+input[type=number]{width:100%;font:inherit}button{padding:8px 10px;font-weight:650}
+#points{height:auto;max-height:9rem;border:1px solid #d6e1e5;border-radius:6px}#points label{padding:2px 4px;margin:3px 0}
+.map-panel{position:relative;display:grid;grid-template-rows:minmax(0,1fr);min-height:0}
+.time-card{position:absolute;top:12px;left:57px;z-index:500;background:#fff;padding:8px 12px;border-radius:8px;box-shadow:0 2px 10px #17304524;pointer-events:none;font-variant-numeric:tabular-nums}
+.time-card p{margin:0}.time-card p+p{margin-top:3px}
+#status{font-weight:650;margin:0;padding:8px 14px;border-top:1px solid #d6e1e5}
+#stop-count{margin:3px 0;color:#46616e}#map{min-height:0;background:#edf2f3}
+.terminal-pin{background:transparent;border:0}.terminal-pin span{display:grid;place-items:center;width:24px;height:24px;border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);color:white;box-shadow:0 2px 4px #0006}.terminal-pin b{transform:rotate(45deg)}
+.point-action{margin-top:6px;width:100%;text-align:left}
+.point-action.origin{background:#20723e;color:white}
+.point-action.destination{background:#b52b38;color:white}
+.point-action.stop{background:#b9e4ff;color:#103d5c}
+.point-action:disabled{opacity:.5;cursor:not-allowed}
+.swatch{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.35em}
+#route-cost{font-weight:650;color:#005e54}
+aside{grid-template-rows:auto minmax(0,1fr) auto auto}
+#route-loading{position:fixed;inset:0;z-index:3000;background:#10243770;display:grid;place-items:center}
+#route-loading[hidden]{display:none}#route-loading div{background:white;padding:20px 28px;border-radius:12px;box-shadow:0 8px 35px #10243755}
+.spin{display:inline-block;width:18px;height:18px;vertical-align:middle;margin-right:9px;border:3px solid #cde4e2;border-top-color:#005e54;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){body{height:auto}main{display:flex;flex-direction:column}.map-panel{order:-1}#map{height:52vh;min-height:310px}aside{display:block}.controls{max-height:60vh}.actions{position:sticky;bottom:0;z-index:600}}
+</style>
+<header><h1>Planificador de rutas</h1>Benito Juárez · Accesos aproximados</header>
+<div id="template-notice" role="status" style="padding:20px">
+  Abriste la plantilla del proyecto. <a href="../../outputs/planificador_rutas_bj.html">Abrir el planificador con el mapa y las rutas</a>.
+</div>
+<style>body:has(#template-notice:not([hidden])) main{display:none}</style>
+<main><aside>
+<div class="tabs"><button id="tab-route" aria-pressed="true">Diseñar ruta</button><button id="tab-operation" aria-pressed="false">Operación por hora</button><button id="tab-network" aria-pressed="false">Líneas y viajes</button></div>
+<div class="controls"><section id="route-panel">
+<div class="pair">
+<label>Ejemplo precargado <select id="demo"></select></label>
+<label>Escenario <select id="scenario"></select></label>
+</div>
+<label>Origen <select id="start"></select></label>
+<label>Destino <select id="end"></select></label>
+<div class="pick"><button id="pick-start" type="button" aria-pressed="false">Origen en mapa</button>
+<button id="pick-end" type="button" aria-pressed="false">Destino en mapa</button></div>
+<details><summary>Elegir por coordenadas o por punto</summary>
+<div class="pair"><label>Latitud <input id="terminal-lat" type="number" step="any" placeholder="19.38"></label>
+<label>Longitud <input id="terminal-lon" type="number" step="any" placeholder="-99.16"></label></div>
+<div class="pick"><button id="coords-start">Aplicar a origen</button><button id="coords-end">Aplicar a destino</button></div>
+</details>
+<fieldset id="category-filters"><legend>Capas del mapa</legend>
+<label><input type="checkbox" value="metro" checked> <i class="swatch" style="background:#ed8a13"></i>Metro</label>
+<label><input type="checkbox" value="metrobus" checked> <i class="swatch" style="background:#174b32"></i>Metrobús</label>
+<label><input type="checkbox" value="hospital" checked> <i class="swatch" style="background:#dc552c"></i>Centros médicos</label>
+<label><input type="checkbox" value="escuela"> <i class="swatch" style="background:#168475"></i>Escuelas</label>
+</fieldset>
+<label><input type="checkbox" id="show-buffers" checked> Dibujar buffer (400 m)</label>
+<p id="stop-count"></p>
+<p id="count"></p><div id="points"></div>
+<div class="pick"><button id="clear-points" type="button">Borrar selección</button></div>
+<label>Abrir ruta guardada <input type="file" id="open-route" accept=".json,application/json"></label>
+</section><section id="operation-panel" hidden>
+<p>Dimensiona unidades para el último trayecto calculado.</p>
+<label for="operating-hour">Hora de servicio <output id="operating-clock"></output></label>
+<input type="range" id="operating-hour" min="300" max="1440" step="60" value="360" style="width:100%">
+<label>Sentido de la demanda <select id="demand-direction">
+ <option value="ida">Ida</option>
+ <option value="vuelta">Vuelta</option>
+</select></label>
+<label>Tipo de unidad <select id="vehicle">
+ <option value="35">Microbús · supuesto editable</option>
+ <option value="100">Autobús de 12 m</option>
+ <option value="160">Articulado</option>
+ <option value="240">Biarticulado</option>
+</select></label>
+<label>Capacidad por unidad <input type="number" id="capacity" min="1" value="35"></label>
+<label>Pasajeros por hora en el tramo y sentido más cargados <input type="number" id="demand" min="0" placeholder="Sin estimar"></label>
+<label>Ocupación objetivo (%) <input type="number" id="load-factor" min="1" max="100" value="80"></label>
+<label>Tiempo de regreso (min) <input type="number" id="return-trip" min="0" step="0.1" placeholder="Igual a la ida"></label>
+<label>Pausa total por ciclo (min) <input type="number" id="layover" min="0" value="5"></label>
+<button type="button" id="demo-demand">Cargar demanda de ejemplo</button>
+<p id="fleet-result" role="status"></p>
+<small>Capacidades nominales de autobuses según la <a href="https://metrobus.cdmx.gob.mx/dependencia/acerca-de/flota" target="_blank" rel="noopener">ficha de Metrobús</a>. Confirma que el vehículo pueda circular por el corredor.</small>
+</section><section id="network-panel" hidden>
+<label for="network-hour">Hora de viaje <output id="network-clock"></output></label>
+<input id="network-hour" type="range" min="300" max="1440" step="60" value="360" style="width:100%">
+<label>Origen del viaje <select id="journey-origin"></select></label>
+<label>Destino del viaje <select id="journey-destination"></select></label>
+<div class="pick"><button type="button" id="journey-search">Buscar viaje</button></div>
+<div id="journey-result" role="status"></div>
+<p id="network-offer"></p>
+<details><summary>Gestionar líneas del piloto</summary>
+<label>Nombre para la ruta calculada <input id="line-name" maxlength="70" placeholder="Ejemplo: Línea violeta"></label>
+<label>Color de la línea <input id="line-color" type="color" value="#7048a4"></label>
+<div class="pick"><button type="button" id="publish-line">Guardar trayecto como línea</button></div>
+<label>Línea para editar <select id="line-choice"></select></label>
+<label>Intervalo en la hora seleccionada (min) <input id="line-headway" type="number" min="1" max="120" placeholder="Vacío: sin servicio"></label>
+<div class="pick"><button type="button" id="save-headway">Guardar intervalo</button><button type="button" id="delete-line">Quitar línea</button></div>
+<button type="button" id="export-network">Exportar datos de líneas</button>
+<label>Abrir red guardada <input type="file" id="import-network" accept=".json,application/json"></label>
+<p id="network-status" role="status"></p>
+</details>
+<small>Red piloto en un sentido por línea. Esperas estimadas y horarios de prueba. Los transbordos se permiten en paradas compartidas.</small>
+</section></div>
+<p id="status" role="status"></p>
+<div class="actions"><button id="calculate">Calcular ruta</button><button id="save-route">Guardar JSON</button><button id="direct-route" hidden>Quitar requisitos y calcular</button></div>
+</aside><section class="map-panel">
+<div class="time-card" id="time-card" hidden><p id="route-range"></p><p id="route-cost"></p></div>
+<div id="map" aria-label="Trayecto de la ruta"></div></section></main>
+<div id="route-loading" role="status" hidden><div><i class="spin"></i>Calculando el trayecto…</div></div>
+<!-- __LEAFLET_LICENSE__ -->
+<script>__LEAFLET_JS__</script>
+<script>
+const data=__ROUTE_DATA__;
+const graph=data.nodes.map(()=>[]);
+data.edges.forEach(([from,to,time,points,times],id)=>graph[from].push({id,to,time,points,times}));
+
+class Heap {
+  items=[];
+  push(item){
+    const a=this.items;
+    let i=a.length;
+    a.push(item);
+    while(i>0){
+      const p=Math.floor((i-1)/2);
+      if(a[p][0]<=item[0])break;
+      a[i]=a[p];i=p;
+    }
+    a[i]=item;
+  }
+  pop(){
+    const a=this.items, root=a[0], tail=a.pop();
+    if(!a.length)return root;
+    let i=0;
+    while(2*i+1<a.length){
+      let j=2*i+1;
+      if(j+1<a.length && a[j+1][0]<a[j][0])j++;
+      if(tail[0]<=a[j][0])break;
+      a[i]=a[j];i=j;
+    }
+    a[i]=tail;
+    return root;
+  }
+}
+function shortest(start,end,required,limit=Infinity,scenario=null){
+  const masks=new Map(required.map((id,i)=>[id,1<<i]));
+  const target=(1<<required.length)-1, stride=data.nodes.length;
+  const best=new Map([[start,0]]), previous=new Map(), queue=new Heap();
+  queue.push([0,start]);
+  while(queue.items.length){
+    const [cost,state]=queue.pop();
+    if(cost!==best.get(state))continue;
+    const node=state%stride, mask=Math.floor(state/stride);
+    if(node===end && mask===target){
+      const path=[], edges=[];
+      for(let current=state;current!==undefined;){
+        path.push(current%stride);
+        const link=previous.get(current);
+        if(link)edges.push(link.edge);
+        current=link?.state;
+      }
+      return {cost,path:path.reverse(),edges:edges.reverse()};
+    }
+    for(const edge of graph[node]){
+      const edgeTime=scenario===null ? edge.time : edge.times[scenario];
+      if(edgeTime===null)continue;
+      let nextMask=mask;
+      if(required.length)for(const id of edge.points)nextMask|=masks.get(id)||0;
+      const next=edge.to+nextMask*stride, time=cost+edgeTime;
+      if(time>limit+1e-8 || time>=(best.get(next)??Infinity))continue;
+      best.set(next,time);previous.set(next,{state,edge:edge.id});queue.push([time,next]);
+    }
+  }
+  return null;
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const map=L.map('map').setView([19.38,-99.16],14);
+map.attributionControl.addAttribution('© OpenStreetMap contributors · ODbL');
+const renderer=L.canvas();
+L.polyline(data.edges.map(([u,v])=>[data.nodes[u],data.nodes[v]]),{
+  renderer,color:'#819098',weight:1,opacity:.35,interactive:false
+}).addTo(map);
+const overlay=L.layerGroup().addTo(map);
+map.createPane('routeBuffer');
+map.getPane('routeBuffer').style.zIndex='390';
+map.getPane('routeBuffer').style.pointerEvents='none';
+let bufferLine=null, currentRoute=null;
+const terminalOverlay=L.layerGroup().addTo(map);
+const catalogOverlay=L.layerGroup();
+let picking=null;
+let selected=new Set();
+for(const tab of ['route','operation','network']){
+  el('tab-'+tab).onclick=()=>{
+    for(const panel of ['route','operation','network']){
+      el(panel+'-panel').hidden=panel!==tab;
+      el('tab-'+panel).setAttribute('aria-pressed',String(panel===tab));
+    }
+  };
+}
+el('clear-points').onclick=()=>{selected.clear();list();calculate();};
+const pointById=new Map(data.points.map(point=>[point[0],point]));
+const pointNumber=new Map(data.points.map(([id],index)=>[id,index+1]));
+const catalogPoints=data.points.filter(([id])=>id.startsWith('poi:')||id.startsWith('stop:'));
+const categoryColors={metro:'#ed8a13',metrobus:'#174b32',hospital:'#dc552c',escuela:'#168475'};
+const categoryNames={metro:'Metro',metrobus:'Metrobús',hospital:'Hospital',escuela:'Escuela'};
+map.createPane('transportLines');
+map.getPane('transportLines').style.zIndex='395';
+const metrobusPane=map.createPane('metrobusLines');
+metrobusPane.style.zIndex='395';
+metrobusPane.style.opacity='.28';
+const transitLayers={};
+for(const [kind,lines] of Object.entries(data.transport_lines)){
+  const layer=L.layerGroup();
+  transitLayers[kind]=layer;
+  for(const [line,positions] of lines){
+    L.polyline(positions,{
+      pane:kind==='metrobus'?'metrobusLines':'transportLines',
+      color:categoryColors[kind],opacity:kind==='metrobus'?1:.42,weight:4
+    }).bindTooltip(tooltip(categoryNames[kind]+(line?' · '+line:''))).addTo(layer);
+  }
+}
+function addRequirement(id){
+  if(!selected.has(id) && selected.size>=8){
+    el('status').textContent='La ruta admite hasta ocho requisitos.';
+    return;
+  }
+  selected.add(id);map.closePopup();list();calculate();
+}
+for(const [id,name,kind,lat,lon] of catalogPoints){
+  const popup=document.createElement('div');
+  const type=data.medical_types[id]||categoryNames[kind];
+  popup.append(tooltip(pointNumber.get(id)+'. '+name+' · '+type));
+  if(data.medical_types[id])popup.append(document.createElement('br'),tooltip('OpenStreetMap'));
+  const actions=[
+    ['Usar como origen','origin',()=>applyTerminal('start',lat,lon)],
+    ['Usar como destino','destination',()=>applyTerminal('end',lat,lon)],
+    ['Agregar como parada','stop',data.stop_choices[id]?()=>addRequirement(data.stop_choices[id]):null]
+  ];
+  for(const [title,style,action] of actions){
+    const button=document.createElement('button');
+    button.textContent=title;button.disabled=!action;button.className='point-action '+style;
+    button.onclick=()=>{map.closePopup();action?.();};
+    popup.append(document.createElement('br'),button);
+  }
+  const marker=L.circleMarker([lat,lon],{renderer,radius:5,fillOpacity:.9})
+    .bindPopup(popup).bindTooltip(tooltip(pointNumber.get(id)+'. '+name));
+  marker.catalogId=id;marker.category=kind;
+  marker.on('contextmenu',()=>marker.openPopup());
+  marker.addTo(catalogOverlay);
+}
+catalogOverlay.addTo(map);
+let tripSeconds=null;
+const demandStorageKey='bj-hourly-demand-v1:'+data.version;
+const hourlyDemand={ida:new Map(),vuelta:new Map()};
+const scenarioDemand={
+  ida:[60,180,260,320,240,170,115,105,115,130,155,180,205,270,290,210,140,85,45],
+  vuelta:[40,120,175,215,185,140,110,105,120,145,175,205,235,305,315,245,165,95,50]
+};
+function loadPersistedDemand(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(demandStorageKey));
+    if(!saved||typeof saved!=='object')return;
+    for(const dir of ['ida','vuelta']){
+      const map=saved[dir];
+      if(!map||typeof map!=='object')continue;
+      for(const [k,v] of Object.entries(map)){
+        const hour=Number(k),val=Number(v);
+        if(Number.isInteger(hour)&&hour>=300&&hour<=1380&&hour%60===0&&Number.isFinite(val)&&val>=0){
+          hourlyDemand[dir].set(hour,val);
+        }
+      }
+    }
+  }catch{}
+}
+function persistHourlyDemand(){
+  try{
+    const payload={
+      ida:Object.fromEntries(hourlyDemand.ida),
+      vuelta:Object.fromEntries(hourlyDemand.vuelta)
+    };
+    localStorage.setItem(demandStorageKey,JSON.stringify(payload));
+  }catch{}
+}
+function exportHourlyDemandArrays(){
+  const hours=Array.from({length:19},(_,i)=>300+i*60);
+  return {
+    ida:hours.map(h=>hourlyDemand.ida.has(h)?hourlyDemand.ida.get(h):null),
+    vuelta:hours.map(h=>hourlyDemand.vuelta.has(h)?hourlyDemand.vuelta.get(h):null)
+  };
+}
+function computedOperationHeadways(){
+  const capacity=Number(el('capacity').value), load=Number(el('load-factor').value)/100;
+  const usable=Number.isInteger(capacity)&&capacity>0&&load>0&&load<=1?Math.floor(capacity*load):0;
+  const hours=Array.from({length:19},(_,i)=>300+i*60);
+  return hours.map(h=>{
+    const ida=hourlyDemand.ida.get(h), vuelta=hourlyDemand.vuelta.get(h);
+    const hasAny=ida!==undefined||vuelta!==undefined;
+    if(!hasAny||usable<1)return 15;
+    const peak=Math.max(ida??0,vuelta??0);
+    if(peak<=0)return null;
+    const departures=Math.ceil(peak/usable);
+    return Math.min(120,Math.max(1,Math.round((60/departures)*10)/10));
+  });
+}
+loadPersistedDemand();
+function refreshFleet(){
+  const minute=Number(el('operating-hour').value);
+  const dir=el('demand-direction').value;
+  const clock=value=>String(Math.floor(value/60)).padStart(2,'0')+':00';
+  const closing=minute===1440;
+  el('operating-clock').textContent=closing?'24:00 · Fin de la ventana':clock(minute)+'–'+clock(minute+60);
+  el('demand').disabled=closing;
+  el('demand').value=hourlyDemand[dir].get(minute)??'';
+  const result=el('fleet-result');
+  if(closing){result.textContent='Selecciona una hora anterior al cierre para estimar flota.';return;}
+  if(tripSeconds===null){result.textContent='Calcula un trayecto factible para estimar su flota.';return;}
+  const idaVal=hourlyDemand.ida.get(minute), vueltaVal=hourlyDemand.vuelta.get(minute);
+  if(el('demand').value===''&&idaVal===undefined&&vueltaVal===undefined){
+    result.textContent='Ingresa la demanda de esta hora o carga el ejemplo.';return;
+  }
+  const demand=Math.max(idaVal??0,vueltaVal??0);
+  const capacity=Number(el('capacity').value), load=Number(el('load-factor').value)/100;
+  const outward=tripSeconds/60;
+  const back=el('return-trip').value===''?outward:Number(el('return-trip').value);
+  const layover=Number(el('layover').value);
+  if(!Number.isInteger(capacity)||capacity<=0||load<=0||load>1||demand<0||back<0||layover<0){
+    result.textContent='Revisa capacidad, demanda, ocupación y tiempos.';return;
+  }
+  const usable=Math.floor(capacity*load), cycle=outward+back+layover;
+  if(usable<1){result.textContent='La capacidad útil es menor que un pasajero.';return;}
+  if(!demand){result.textContent='Demanda cero en esta hora. Falta definir la frecuencia mínima de servicio.';return;}
+  const departures=Math.ceil(demand/usable), headway=60/departures;
+  const fleet=Math.ceil(cycle/headway);
+  const peakDir=(vueltaVal??0)>(idaVal??0)?'vuelta':'ida';
+  result.textContent=fleet+' unidades en servicio · '+departures+' salidas por hora · cada '
+    +headway.toFixed(1)+' min · ciclo '+cycle.toFixed(1)+' min · tramo crítico '+peakDir
+    +' ('+demand+' pax/h). Demanda persistida localmente.';
+}
+el('vehicle').onchange=()=>{el('capacity').value=el('vehicle').value;refreshFleet();};
+el('operating-hour').oninput=refreshFleet;
+el('demand-direction').onchange=refreshFleet;
+for(const id of ['capacity','load-factor','return-trip','layover'])el(id).oninput=refreshFleet;
+el('demand').onchange=()=>{
+  const hour=Number(el('operating-hour').value), dir=el('demand-direction').value;
+  if(el('demand').value==='')hourlyDemand[dir].delete(hour);
+  else hourlyDemand[dir].set(hour,Number(el('demand').value));
+  persistHourlyDemand();
+  refreshFleet();
+};
+el('demo-demand').onclick=()=>{
+  for(const dir of ['ida','vuelta']){
+    scenarioDemand[dir].forEach((demand,i)=>{
+      const hour=300+i*60;
+      if(!hourlyDemand[dir].has(hour))hourlyDemand[dir].set(hour,demand);
+    });
+  }
+  persistHourlyDemand();
+  refreshFleet();
+};
+const terminals=[...new Set(data.demos.flatMap(([,start,end])=>[start,end]))];
+for(const id of terminals)for(const field of ['start','end']){
+  el(field).add(new Option('Terminal '+(terminals.indexOf(id)+1)+' · '+data.nodes[id].map(n=>n.toFixed(5)).join(', '),id));
+}
+function showTerminals(){
+  terminalOverlay.clearLayers();
+  for(const [field,label,color] of [['start','Origen','#168447'],['end','Destino','#173045']]){
+    const node=data.nodes[Number(el(field).value)];
+    const icon=L.divIcon({className:'terminal-pin',iconSize:[24,24],iconAnchor:[12,24],
+      html:'<span style="background:'+color+'"><b>'+label[0]+'</b></span>'});
+    L.marker(node,{icon,keyboard:false,zIndexOffset:500}).addTo(terminalOverlay).bindTooltip(label);
+  }
+}
+for(const [field,label] of [['start','origen'],['end','destino']]){
+  el('pick-'+field).onclick=()=>{
+    picking=field;
+    for(const id of ['start','end'])el('pick-'+id).setAttribute('aria-pressed',String(id===field));
+    el('status').textContent='Haz clic en el mapa para elegir '+label+'.';
+    map.getContainer().style.cursor='crosshair';
+  };
+  el(field).onchange=()=>{
+    overlay.clearLayers();clearBuffer();showTerminals();
+    calculate();
+  };
+}
+function applyTerminal(target,lat,lon){
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){
+    el('status').textContent='Ingresa una latitud y longitud válidas.';return;
+  }
+  const location=L.latLng(lat,lon);
+  let nearest=0,best=Infinity;
+  data.nodes.forEach((node,id)=>{
+    const distance=location.distanceTo(node);
+    if(distance<best){best=distance;nearest=id;}
+  });
+  const field=el(target);
+  if(![...field.options].some(option=>Number(option.value)===nearest)){
+    field.add(new Option('Punto en mapa · '+data.nodes[nearest].map(n=>n.toFixed(5)).join(', '),nearest));
+  }
+  field.value=nearest;
+  picking=null;map.getContainer().style.cursor='';
+  for(const id of ['start','end'])el('pick-'+id).setAttribute('aria-pressed','false');
+  overlay.clearLayers();clearBuffer();showTerminals();
+  calculate('Terminal ajustada '+Math.round(best)+' m. ');
+}
+map.on('click',event=>{
+  if(picking)applyTerminal(picking,event.latlng.lat,event.latlng.lng);
+});
+for(const field of ['start','end']){
+  el('coords-'+field).onclick=()=>applyTerminal(field,el('terminal-lat').valueAsNumber,el('terminal-lon').valueAsNumber);
+}
+data.demos.forEach(([name],i)=>el('demo').add(new Option(name,i)));
+data.scenarios.forEach((name,i)=>el('scenario').add(new Option(
+  name==='demora_simulada'?'Demora simulada':name==='nominal'?'Nominal':name,i
+)));
+function list(){
+  el('count').textContent=selected.size+' de 8 requisitos';
+  const container=el('points');container.replaceChildren();
+  for(const id of selected){
+    const [,name,kind]=pointById.get(id);
+    const row=document.createElement('label');
+    const button=document.createElement('button');
+    button.textContent='Quitar';
+    button.onclick=()=>{selected.delete(id);list();calculate();};
+    row.append(tooltip(pointNumber.get(id)+'. '+name+' · '+kind+' '),button);
+    container.append(row);
+  }
+  if(!selected.size)container.textContent='Puedes calcular solo entre terminales o agregar paradas desde el mapa.';
+  refreshCatalog();
+}
+function tooltip(text){const span=document.createElement('span');span.textContent=text;return span;}
+function solveRequest(start,end,requirements,scenario){
+  const baseline=shortest(start,end,[]);
+  const limit=baseline ? baseline.cost*1.5 : null;
+  const route=baseline ? shortest(start,end,requirements,limit,scenario) : null;
+  return {baseline,limit,route};
+}
+let calculating=false;
+let solverWorker;
+async function calculate(note=''){
+  if(calculating)return;
+  tripSeconds=null;
+  refreshFleet();
+  const start=Number(el('start').value),end=Number(el('end').value);
+  overlay.clearLayers();
+  clearBuffer();
+  el('stop-count').textContent='';
+  el('time-card').hidden=true;
+  el('direct-route').hidden=true;
+  showTerminals();
+  if(start===end){
+    el('status').textContent='Elige terminales distintas.';return;
+  }
+  const scenario=Number(el('scenario').value);
+  calculating=true;
+  el('route-loading').hidden=false;
+  el('calculate').disabled=true;
+  let answer;
+  try{
+    const requirements=[...selected];
+    if(!solverWorker && typeof Worker!=='undefined'){
+      const body=[
+        'let graph,data;',Heap.toString(),shortest.toString(),solveRequest.toString(),
+        'onmessage=({data:m})=>{if(m.graph){graph=m.graph;data={nodes:{length:graph.length}};return;}',
+        'try{postMessage(solveRequest(...m.args));}catch(error){postMessage({error:error.message});}}'
+      ].join('\n');
+      const url=URL.createObjectURL(new Blob([body],{type:'text/javascript'}));
+      try{solverWorker=new Worker(url);solverWorker.postMessage({graph});}
+      catch{solverWorker?.terminate();solverWorker=null;}
+      finally{setTimeout(()=>URL.revokeObjectURL(url),10000);}
+    }
+    if(solverWorker){
+      try{
+        answer=await new Promise((resolve,reject)=>{
+          const timeout=setTimeout(()=>reject(Error('El cálculo en segundo plano no respondió.')),12000);
+          solverWorker.onmessage=event=>{
+            clearTimeout(timeout);
+            if(event.data.error)reject(Error(event.data.error));else resolve(event.data);
+          };
+          solverWorker.onerror=()=>{
+            clearTimeout(timeout);reject(Error('No se pudo iniciar el cálculo en segundo plano.'));
+          };
+          solverWorker.postMessage({args:[start,end,requirements,scenario]});
+        });
+      }catch{
+        solverWorker.terminate();solverWorker=null;
+      }
+    }
+    if(!answer){
+      await new Promise(resolve=>setTimeout(resolve,0));
+      answer=solveRequest(start,end,requirements,scenario);
+    }
+  }catch(error){
+    if(solverWorker){solverWorker.terminate();solverWorker=null;}
+    el('status').textContent='Error de cálculo. '+error.message;
+    return;
+  }finally{
+    calculating=false;
+    el('route-loading').hidden=true;
+    el('calculate').disabled=false;
+  }
+  const {baseline,limit,route}=answer;
+  if(!baseline){el('status').textContent='Las terminales están desconectadas.';return;}
+  const fmt=seconds=>Math.floor(seconds/60)+' min '+Math.floor(seconds%60)+' s';
+  el('route-range').textContent='Rango ['+fmt(baseline.cost)+' – '+fmt(limit)+']';
+  el('time-card').hidden=false;
+  if(!route){
+    const direct=L.polyline(baseline.path.map(id=>data.nodes[id]),{
+      color:'#526777',weight:4,dashArray:'7 7'
+    }).addTo(overlay);
+    direct.bindTooltip('Referencia directa · Dijkstra nominal');
+    map.fitBounds(direct.getBounds(),{padding:[25,25],maxZoom:17});
+    el('status').textContent=note+'Las paradas elegidas no caben en el rango. Línea punteada: referencia directa.';
+    el('direct-route').hidden=!selected.size;
+    el('route-cost').textContent='Tiempo estimado: —';
+    return;
+  }
+  const line=L.polyline(route.path.map(id=>data.nodes[id]),{color:'#c52232',opacity:.95,weight:6}).addTo(overlay);
+  currentRoute=route;
+  bufferLine=L.polyline(line.getLatLngs(),{
+    pane:'routeBuffer',color:'#277b81',opacity:.18,lineCap:'round',lineJoin:'round',interactive:false
+  });
+  updateBuffer();
+  refreshCatalog();
+  tripSeconds=route.cost;
+  refreshFleet();
+  map.fitBounds(line.getBounds(),{padding:[25,25],maxZoom:17});
+  el('status').textContent=note+'Ruta factible · '+selected.size+' de '+selected.size+' requisitos atendidos';
+  el('route-cost').textContent='Tiempo estimado: '+fmt(route.cost);
+}
+function insideBuffer(id){
+  if(!currentRoute)return false;
+  const [x,y]=data.metric_points[id];
+  const path=currentRoute.path;
+  for(let i=1;i<path.length;i++){
+    const [ax,ay]=data.metric_nodes[path[i-1]], [bx,by]=data.metric_nodes[path[i]];
+    const dx=bx-ax,dy=by-ay,length=dx*dx+dy*dy;
+    const fraction=length ? Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/length)) : 0;
+    if((x-ax-fraction*dx)**2+(y-ay-fraction*dy)**2<=data.budget**2)return true;
+  }
+  return false;
+}
+function refreshCatalog(){
+  let inside=0;
+  const active=new Set([...el('category-filters').querySelectorAll('input:checked')].map(input=>input.value));
+  for(const [kind,layer] of Object.entries(transitLayers)){
+    if(active.has(kind))layer.addTo(map);else layer.remove();
+  }
+  catalogOverlay.eachLayer(marker=>{
+    const within=insideBuffer(marker.catalogId);
+    if(active.has(marker.category)){marker.addTo(map);inside+=Number(within);}
+    else marker.remove();
+    marker.setStyle({fillColor:categoryColors[marker.category],color:within?'#f8cd1b':'#214c7e',weight:2});
+  });
+  el('stop-count').textContent=currentRoute && map.hasLayer(catalogOverlay)
+    ? inside+' dentro del buffer' : '';
+}
+function clearBuffer(){
+  currentRoute=null;
+  if(bufferLine)bufferLine.remove();
+  bufferLine=null;
+  refreshCatalog();
+}
+function updateBuffer(){
+  if(!bufferLine)return;
+  if(!el('show-buffers').checked){bufferLine.remove();return;}
+  const center=map.getSize().divideBy(2);
+  const meters=map.distance(map.containerPointToLatLng(center),map.containerPointToLatLng(center.add([100,0])));
+  bufferLine.setStyle({weight:200*data.budget/meters}).addTo(map);
+}
+el('show-buffers').onchange=updateBuffer;
+map.on('zoomend moveend',updateBuffer);
+function loadDemo(){
+  const [,start,end,points]=data.demos[Number(el('demo').value)];
+  el('start').value=start;el('end').value=end;selected=new Set(points);
+  list();calculate();
+}
+el('demo').onchange=loadDemo;
+el('category-filters').onchange=refreshCatalog;
+
+el('calculate').onclick=()=>calculate();
+el('scenario').onchange=()=>calculate();
+el('direct-route').onclick=()=>{selected.clear();list();calculate();};
+el('save-route').onclick=()=>{
+  const payload={schema:1,version:data.version,start:Number(el('start').value),
+    end:Number(el('end').value),scenario:data.scenarios[Number(el('scenario').value)],points:[...selected],
+    hourly_demand:{
+      ida:Object.fromEntries(hourlyDemand.ida),
+      vuelta:Object.fromEntries(hourlyDemand.vuelta)
+    }};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;link.download='ruta_benito_juarez.json';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+el('open-route').onchange=async event=>{
+  const input=event.target,file=input.files[0];
+  if(!file)return;
+  try{
+    const route=JSON.parse(await file.text());
+    const validNode=id=>Number.isInteger(id)&&id>=0&&id<data.nodes.length;
+    const scenario=data.scenarios.indexOf(route.scenario);
+    if(route.schema!==1 || route.version!==data.version || !validNode(route.start)
+        || !validNode(route.end) || scenario<0 || !Array.isArray(route.points)
+        || route.points.length>8 || !route.points.every(id=>pointById.has(id))){
+      throw Error('El archivo no corresponde a este planificador o contiene una selección inválida.');
+    }
+    for(const field of ['start','end']){
+      const id=route[field], menu=el(field);
+      if(![...menu.options].some(option=>Number(option.value)===id)){
+        menu.add(new Option('Terminal guardada · '+data.nodes[id].map(n=>n.toFixed(5)).join(', '),id));
+      }
+      menu.value=id;
+    }
+    el('scenario').value=scenario;
+    selected=new Set(route.points);
+    if(route.hourly_demand && typeof route.hourly_demand==='object'){
+      for(const dir of ['ida','vuelta']){
+        hourlyDemand[dir].clear();
+        const entries=route.hourly_demand[dir];
+        if(entries && typeof entries==='object'){
+          for(const [k,v] of Object.entries(entries)){
+            const h=Number(k), val=Number(v);
+            if(Number.isInteger(h)&&h>=300&&h<=1380&&h%60===0&&Number.isFinite(val)&&val>=0){
+              hourlyDemand[dir].set(h,val);
+            }
+          }
+        }
+      }
+      persistHourlyDemand();
+    }
+
+    list();calculate();
+  }catch(error){
+    el('status').textContent='No se pudo abrir la ruta. '+error.message;
+  }finally{input.value='';}
+};
+
+loadDemo();
+</script>
+<script>
+__NETWORK_JS__
+</script>
+</html>

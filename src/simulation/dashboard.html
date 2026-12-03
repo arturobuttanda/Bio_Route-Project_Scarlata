@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es-MX"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consultas de movilidad · Benito Juárez</title>
+<style>
+*{box-sizing:border-box}body{font:1rem/1.5 system-ui,sans-serif;margin:0;background:#f4f7f8;color:#173045}
+header{padding:2rem max(5vw,1rem);background:#102437;color:white}h1{margin:0}
+main{margin:auto;max-width:1200px;padding:1.5rem}form{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+label{font-weight:600}select,input,button{display:block;width:100%;font:inherit;padding:.5rem;border:1px solid #a4b6c0;border-radius:.35rem;background:white;color:inherit}
+button{background:#005e54;color:white;font-weight:700;align-self:end;cursor:pointer}article{overflow:auto;background:white}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid #dae1e5;white-space:nowrap}th{background:#dbebea}#state{min-height:1.5rem}
+</style>
+<header><h1>Consultas de movilidad</h1>Benito Juárez · Cubo de planes de transporte</header>
+<main><p id="run-context"></p><p><a id="comparison-link" href="/comparacion" hidden>Comparar variantes de acceso al hospital</a></p><form id="form">
+<label>Corrida<select id="run"></select></label><label>Consulta<select id="query"></select></label>
+<label>Escenario<select id="scenario"></select></label><label>Plan<select id="plan"></select></label>
+<label>Plan de referencia<select id="ref"></select></label><label>Punto de interés<select id="poi"></select></label>
+<label>Cobertura mínima (%)<input type="number" id="threshold" min="0" max="100" value="80" required></label>
+<button id="consult" disabled>Consultar</button></form><p role="status" id="state"></p><article><table id="result"></table></article>
+<section id="service-section" hidden style="margin-top:2rem;padding-top:1.2rem;border-top:2px solid #cbd7dd">
+<h2>Oferta y demanda por hora (red de líneas)</h2>
+<form id="service-form">
+<label>Línea<select id="service-line"></select></label>
+<label>Hora<select id="service-hour"></select></label>
+<button id="service-consult">Consultar oferta</button>
+</form>
+<p role="status" id="service-state"></p>
+<article><table id="service-result"></table></article>
+</section>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const names = {cobertura:'Cobertura por método',comparacion:'Diferencia frente a Dijkstra',sin_servicio:'Puntos sin servicio',factibilidad:'Corredores factibles',margen:'Margen de tiempo',cambio_cobertura:'Cambios de cobertura',traslape:'Traslape entre rutas',paradas:'Paradas de un punto',mas_rapido:'Plan más rápido',estabilidad:'Estabilidad por semilla'};
+const headings = {run_id:'Corrida',scenario:'Escenario',method:'Método',seed:'Semilla',plan_id:'Plan',coverage_pct:'Cobertura (%)',eligible_weight:'Peso elegible',covered_weight:'Peso cubierto',margin_min:'Margen (min)',mean_time_s:'Tiempo medio (s)',delta_coverage_pp:'Diferencia (pp)',delta_time_min:'Diferencia (min)',feasible:'Factibles',expected:'Esperados',overlap_m:'Traslape (m)',coverage:'Fracción cubierta',station:'Estación',corridor:'Corredor',name:'Nombre',kind:'Tipo',zone:'Zona',status:'Estado',reference_s:'Referencia (s)',scenario_s:'Tiempo (s)',limit_s:'Tope (s)',nominal_ratio:'Razón sobre nominal',weight:'Peso',before:'Antes',after:'Después',stop_id:'Parada',poi_id:'Punto',elegibles:'Elegibles',cubiertos:'Cubiertos',sin_cobertura:'Sin cobertura',rutas:'Rutas',factibles:'Factibles',excesos:'Excesos (>1.5×)',max_ratio:'Razón máxima',selected_count:'Planes seleccionados',median_coverage_pct:'Cobertura mediana (%)',min_coverage_pct:'Cobertura mínima (%)',max_coverage_pct:'Cobertura máxima (%)',linea:'Línea',hora:'Hora',intervalo_min:'Intervalo (min)',unidades_activas:'Unidades activas',capacidad_unidad:'Capacidad/unidad',capacidad_horaria:'Capacidad/hora',ciclo_min:'Ciclo (min)',demanda_ida:'Demanda ida (pax/h)',demanda_vuelta:'Demanda vuelta (pax/h)',demanda_pico:'Demanda pico (pax/h)',ocupacion_pct:'Ocupación (%)'};
+const options=(id,rows)=>el(id).replaceChildren(...rows.map(([value,text])=>new Option(text,value)));
+Object.assign(names,{
+ brechas_tipo:'Brechas por tipo de punto',
+ servicios_criticos:'Cobertura de hospitales y estaciones',
+ auditoria_limite:'Auditoría del límite de viaje'
+});
+let catalog;
+function loadPlans(){
+  const rows=catalog.plans.filter(row=>row[0]===el('run').value);
+  options('plan',rows.filter(row=>row[2]===el('scenario').value).map(row=>[row[1],row[1]]));
+  options('ref',rows.map(row=>[row[1],row[1]]));
+  options('poi',catalog.pois.filter(row=>row[0]===el('run').value).map(row=>[row[1],row[2]]));
+}
+function loadScenarios(){
+ const run=catalog.runs.find(row=>row[0]===el('run').value);
+ const labels={exploratory:'Piloto exploratorio con accesos provisionales y pesos uniformes',synthetic:'Piloto con datos sintéticos',estimated:'Piloto con demanda estimada'};
+ el('run-context').textContent=run
+  ? [labels[run[1]],run[2]&&(run[3]==='distance'?`Alcance peatonal de ${run[2]} m`:`Presupuesto equivalente a ${run[2]} m`)].filter(Boolean).join(' · ')
+  : '';
+ const ids=[...new Set(catalog.plans.filter(row=>row[0]===el('run').value).map(row=>row[2]))];
+ options('scenario',ids.map(x=>[x,x]));if(ids.includes('nominal'))el('scenario').value='nominal';loadPlans();
+}
+function fields(){
+ const q=el('query').value;
+ for(const [id,on] of Object.entries({plan:['sin_servicio','factibilidad','margen','cambio_cobertura','paradas','brechas_tipo','servicios_criticos'].includes(q),ref:q==='cambio_cobertura',poi:q==='paradas',threshold:q==='mas_rapido'}))el(id).parentElement.hidden=!on;
+}
+function renderTable(tableId, rows){
+ const table=el(tableId);table.replaceChildren();
+ if(!rows.length)return;
+ const keys=Object.keys(rows[0]);const head=table.createTHead().insertRow();
+ for(const key of keys){const th=document.createElement('th');th.textContent=headings[key]||key;head.append(th);}
+ const body=table.createTBody();
+ for(const record of rows){const tr=body.insertRow();for(const key of keys){const v=record[key];tr.insertCell().textContent=typeof v==='number'?v.toLocaleString('es-MX',{maximumFractionDigits:3}):v??'Sin dato';}}
+}
+async function display(){
+ const args=new URLSearchParams({query:el('query').value,run_id:el('run').value,scenario:el('scenario').value,plan_id:el('plan').value,reference_plan:el('ref').value,poi_id:el('poi').value,min_coverage:Number(el('threshold').value)/100});
+ el('state').textContent='Consultando…';el('result').replaceChildren();
+ try{
+   const response=await fetch('/api/query?'+args);const rows=await response.json();if(!response.ok)throw Error(rows.error);
+   el('state').textContent=rows.length+' registros';renderTable('result',rows);
+ }catch(error){el('state').textContent=error.message;}
+}
+async function displayService(){
+ const args=new URLSearchParams();
+ if(el('service-line').value)args.set('line',el('service-line').value);
+ if(el('service-hour').value)args.set('hour',el('service-hour').value);
+ el('service-state').textContent='Consultando oferta…';el('service-result').replaceChildren();
+ try{
+   const response=await fetch('/api/service?'+args);const rows=await response.json();if(!response.ok)throw Error(rows.error);
+   el('service-state').textContent=rows.length+' franjas línea-hora';renderTable('service-result',rows);
+ }catch(error){el('service-state').textContent=error.message;}
+}
+el('form').onsubmit=e=>{e.preventDefault();display();};
+el('service-form').onsubmit=e=>{e.preventDefault();displayService();};
+el('run').onchange=loadScenarios;el('scenario').onchange=loadPlans;el('query').onchange=fields;
+async function start(){
+ if(location.protocol==='file:'){
+   const link=document.createElement('a');
+   link.href='http://127.0.0.1:8765/';
+   link.textContent='Abrir el tablero en el servidor local';
+   el('state').replaceChildren('Este archivo necesita el servidor local para consultar DuckDB. ',link);
+   return;
+ }
+ try{
+   const response=await fetch('/api/menu');
+   if(!response.ok)throw Error('HTTP '+response.status);
+   catalog=await response.json();
+   el('comparison-link').hidden=!catalog.comparison_available;
+   options('run',[...new Set(catalog.plans.map(x=>x[0]))].map(x=>[x,x]));
+   options('query',catalog.queries.map(q=>[q,names[q]]));
+   loadScenarios();
+   fields();
+   el('consult').disabled=false;
+   display();
+   if(catalog.service_available){
+     el('service-section').hidden=false;
+     options('service-line',[['','Todas las líneas'],...catalog.service_lines.map(l=>[l,l])]);
+     options('service-hour',[['','Todas las horas'],...catalog.service_hours.map(h=>[String(h),String(h).padStart(2,'0')+':00'])]);
+     displayService();
+   }
+ }catch(error){
+   el('state').textContent='No se pudo cargar el catálogo del tablero. Comprueba que el servidor local siga activo.';
+ }
+}
+start();
+</script></html>

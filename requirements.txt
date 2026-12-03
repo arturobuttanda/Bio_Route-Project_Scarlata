@@ -7,6 +7,7 @@
 
 annotated-types==0.8.0
 ast-serialize==0.13.1
+branca==0.8.2
 certifi==2026.10.19
 cffi==2.1.1
 charset-normalizer==3.5.2
@@ -14,6 +15,7 @@ colorama==0.4.6
 coverage==7.16.2
 deap==1.4.4
 duckdb==2.0.0
+folium==0.20.0
 geopandas==1.1.4
 idna==3.20
 iniconfig==2.3.1
@@ -32,7 +34,8 @@ pandas==3.0.6
 pathspec==1.1.1
 platformdirs==4.13.5
 pluggy==1.7.0
-pyarrow==17.0.0
+pyarrow==19.0.1
+pyrosm==0.29.1
 pycparser==3.11
 pydantic==2.14.1
 pydantic-core==2.50.1
@@ -54,3 +57,4 @@ typing-extensions==4.16.0
 typing-inspection==0.4.4
 tzdata==2026.5
 urllib3==2.8.0
+xyzservices==2026.9.1
