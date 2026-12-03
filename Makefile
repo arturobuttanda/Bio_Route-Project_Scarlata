@@ -1,4 +1,4 @@
-.PHONY: setup install run-pipeline map docker-up docker-down test lint pack-context clean
+.PHONY: setup install dashboard planner run-pipeline map docker-up docker-down test lint pack-context clean
 
 ifeq ($(OS),Windows_NT)
 	VENV_BIN := .venv/Scripts
@@ -30,16 +30,24 @@ install:
 	$(PYTHON_BIN) -m pip install -r requirements.txt
 	$(PYTHON_BIN) -m pip install -e .
 
+dashboard:
+	@echo "==> Iniciando tablero local OLAP + Oferta y demanda por hora (http://127.0.0.1:8765)..."
+	$(PYTHON_BIN) -m src.web.dashboard outputs/corrida_final_bj/pilot.duckdb --port 8765 --service-db outputs/corrida_final_bj/servicio.duckdb --comparison outputs/comparacion_hospital_bj/index.html
+
+planner:
+	@echo "==> Regenerando planificador interactivo offline..."
+	$(PYTHON_BIN) -m src.web.route_requests --run outputs/corrida_final_bj --output outputs/planificador_rutas_bj.html
+
 run-pipeline:
 	@echo "==> Ejecutando pipeline legado (Ingesta -> Demanda -> NSGA-II -> Mapa)..."
-	$(PYTHON_BIN) -m src.graph.builder
-	$(PYTHON_BIN) -m src.demand.pipeline
-	$(PYTHON_BIN) -m src.optimization.pipeline
-	$(PYTHON_BIN) -m src.export.quick_map
+	$(PYTHON_BIN) -m src.legacy.graph.builder
+	$(PYTHON_BIN) -m src.legacy.demand.pipeline
+	$(PYTHON_BIN) -m src.legacy.optimization.pipeline
+	$(PYTHON_BIN) -m src.legacy.export.quick_map
 
 map:
-	@echo "==> Regenerando mapa interactivo HTML..."
-	$(PYTHON_BIN) -m src.export.quick_map
+	@echo "==> Regenerando mapa interactivo HTML legado..."
+	$(PYTHON_BIN) -m src.legacy.export.quick_map
 
 docker-up:
 	$(COMPOSE) -f docker/docker-compose.yml up -d

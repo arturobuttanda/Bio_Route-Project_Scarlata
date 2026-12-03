@@ -6,10 +6,10 @@ from pathlib import Path
 import networkx as nx
 import pytest
 
-from src.graph.builder import build_road_network, generate_synthetic_benito_juarez_grid
-from src.graph.cleaner import extract_lscc, project_node_coordinates
-from src.graph.schemas import NetworkSummarySchema
-from src.graph.weights import assign_edge_weights
+from src.legacy.graph.builder import build_road_network, generate_synthetic_benito_juarez_grid
+from src.legacy.graph.cleaner import extract_lscc, project_node_coordinates
+from src.legacy.graph.schemas import NetworkSummarySchema
+from src.legacy.graph.weights import assign_edge_weights
 
 
 @pytest.fixture

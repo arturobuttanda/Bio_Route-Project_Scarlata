@@ -3,11 +3,11 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from src.simulation.analytics import answer
-from src.simulation.catalog import read_catalog
-from src.simulation.pilot import run_plans, stop_coverage
-from src.simulation.pipeline import execute, synthetic_inputs
-from src.simulation.schemas import EdgeRestriction, Scenario
+from src.analytics.analytics import answer
+from src.core.pilot import run_plans, stop_coverage
+from src.core.pipeline import execute, synthetic_inputs
+from src.core.schemas import EdgeRestriction, Scenario
+from src.etl.catalog import read_catalog
 
 
 @pytest.fixture(scope="module")

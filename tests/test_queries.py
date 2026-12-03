@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from src.simulation.dashboard import choices
-from src.simulation.pipeline import execute, synthetic_inputs
-from src.simulation.queries import SQL, Filters, query_cube
+from src.analytics.queries import SQL, Filters, query_cube
+from src.core.pipeline import execute, synthetic_inputs
+from src.web.dashboard import choices
 
 
 def test_olap_queries(tmp_path: Path) -> None:

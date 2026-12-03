@@ -2,8 +2,8 @@ from pathlib import Path
 
 import duckdb
 
-from src.ingestion.ridership import load_ridership
-from src.simulation.catalog import read_catalog
+from src.etl.catalog import read_catalog
+from src.etl.ridership import load_ridership
 
 
 def test_ridership_snapshot_reconciles_and_reloads(tmp_path: Path) -> None:

@@ -3,9 +3,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from src.simulation.dashboard import choices
-from src.simulation.pipeline import execute, synthetic_inputs
-from src.simulation.service_query import (
+from src.analytics.service_query import (
     ServiceLine,
     ServiceNetwork,
     ServiceStop,
@@ -15,6 +13,8 @@ from src.simulation.service_query import (
     service_choices,
     write_service_cube,
 )
+from src.core.pipeline import execute, synthetic_inputs
+from src.web.dashboard import choices
 
 
 def _sample_network() -> ServiceNetwork:

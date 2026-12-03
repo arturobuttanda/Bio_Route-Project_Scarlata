@@ -2,14 +2,14 @@ from datetime import UTC, datetime
 
 import pytest
 
-from src.ingestion.finalize_access_review import (
+from src.core.pilot import stop_coverage
+from src.core.pipeline import synthetic_inputs
+from src.core.prepare import PilotDraft, ReviewedPOI, ReviewedStop, prepare_config
+from src.etl.finalize_access_review import (
     FinalizedAccessReport,
     FinalizedAccessSummary,
     FinalizedAnchor,
 )
-from src.simulation.pilot import stop_coverage
-from src.simulation.pipeline import synthetic_inputs
-from src.simulation.prepare import PilotDraft, ReviewedPOI, ReviewedStop, prepare_config
 
 _DUMMY_SHA = "a" * 64
 

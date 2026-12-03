@@ -3,22 +3,22 @@
 import networkx as nx
 import pytest
 
-from src.demand.generators import load_pois_with_metric_coords, snap_pois_to_network
-from src.demand.od_matrix import generate_od_pairs
-from src.graph.builder import generate_synthetic_benito_juarez_grid
-from src.graph.cleaner import extract_lscc, project_node_coordinates
-from src.graph.weights import assign_edge_weights
-from src.optimization.nsga2 import (
+from src.legacy.demand.generators import load_pois_with_metric_coords, snap_pois_to_network
+from src.legacy.demand.od_matrix import generate_od_pairs
+from src.legacy.graph.builder import generate_synthetic_benito_juarez_grid
+from src.legacy.graph.cleaner import extract_lscc, project_node_coordinates
+from src.legacy.graph.weights import assign_edge_weights
+from src.legacy.optimization.nsga2 import (
     NSGA2Solver,
     dominates,
     fast_non_dominated_sort,
 )
-from src.optimization.operators import (
+from src.legacy.optimization.operators import (
     crossover_intersection,
     mutation_k_shortest_path,
     repair_path,
 )
-from src.optimization.schemas import NetworkPlanIndividual, ObjectiveValues
+from src.legacy.optimization.schemas import NetworkPlanIndividual, ObjectiveValues
 
 
 @pytest.fixture

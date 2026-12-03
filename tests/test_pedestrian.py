@@ -6,7 +6,7 @@ import networkx as nx
 import pytest
 from shapely.geometry import LineString, box
 
-from src.graph import pedestrian
+from src.etl import pedestrian
 
 
 def test_pedestrian_export_preserves_direction_and_metric_weights(

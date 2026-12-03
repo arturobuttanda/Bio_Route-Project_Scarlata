@@ -1,8 +1,8 @@
 import networkx as nx
 import pytest
 
-from src.simulation.engine import evaluate_scenario
-from src.simulation.schemas import Corridor, EdgeRestriction, Scenario
+from src.core.engine import evaluate_scenario
+from src.core.schemas import Corridor, EdgeRestriction, Scenario
 
 
 @pytest.mark.parametrize(

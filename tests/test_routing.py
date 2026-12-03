@@ -6,13 +6,13 @@ from pathlib import Path
 import networkx as nx
 import pytest
 
-from src.demand.generators import load_pois_with_metric_coords, snap_pois_to_network
-from src.demand.od_matrix import generate_od_pairs
-from src.demand.schemas import BaselineMetricsSummary
-from src.graph.builder import generate_synthetic_benito_juarez_grid
-from src.graph.cleaner import extract_lscc, project_node_coordinates
-from src.graph.routing_baseline import compute_baseline_routes, save_baseline_artifacts
-from src.graph.weights import assign_edge_weights
+from src.legacy.demand.generators import load_pois_with_metric_coords, snap_pois_to_network
+from src.legacy.demand.od_matrix import generate_od_pairs
+from src.legacy.demand.schemas import BaselineMetricsSummary
+from src.legacy.graph.builder import generate_synthetic_benito_juarez_grid
+from src.legacy.graph.cleaner import extract_lscc, project_node_coordinates
+from src.legacy.graph.routing_baseline import compute_baseline_routes, save_baseline_artifacts
+from src.legacy.graph.weights import assign_edge_weights
 
 
 @pytest.fixture
@@ -95,7 +95,7 @@ def test_baseline_artifacts_saving(test_network: nx.MultiDiGraph, tmp_path: Path
 
 def test_inspection_map_generation(tmp_path: Path):
     """Valida que el generador de mapa interactivo HTML produzca un archivo válido."""
-    from src.export.quick_map import generate_inspection_map
+    from src.legacy.export.quick_map import generate_inspection_map
 
     out_file = tmp_path / "test_map.html"
     res = generate_inspection_map(output_html=out_file)

@@ -10,8 +10,8 @@ from typing import Literal
 from pydantic import BaseModel
 
 from scripts.extract_benito_juarez_pbf import ExtractSummary, extract_pbf
-from src.graph.pedestrian import PedestrianSummary, import_pedestrian_pbf
-from src.graph.pedestrian_costs import PedestrianCostConfig
+from src.etl.pedestrian import PedestrianSummary, import_pedestrian_pbf
+from src.etl.pedestrian_costs import PedestrianCostConfig
 
 
 class PedestrianEtlSummary(BaseModel):
