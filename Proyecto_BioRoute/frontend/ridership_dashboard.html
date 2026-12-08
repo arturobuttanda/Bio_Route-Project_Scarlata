@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afluencia histórica · Metro CDMX</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#163447;background:#eef4f4}*{box-sizing:border-box}
+header{padding:1.7rem max(5vw,1rem);color:white;background:#12374a}h1{margin:0}
+header p{max-width:68rem;margin:.4rem 0 0;color:#d0e6e6}main{max-width:1250px;margin:auto;padding:1.5rem}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;padding:1.2rem;background:white;border-radius:.75rem}
+label{display:grid;gap:.3rem;font-weight:650}select,input,button{font:inherit;padding:.55rem;border:1px solid #9aafb8;border-radius:.35rem;background:white;color:inherit}
+button{align-self:end;border-color:#08766b;background:#08766b;color:white;font-weight:700;cursor:pointer}
+.card{margin-top:1rem;padding:1rem;background:white;border-radius:.75rem;box-shadow:0 2px 14px #12371a10}
+#state{min-height:1.5rem;margin:0 0 .5rem;color:#3d5c68}canvas{width:100%;height:260px}article{overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:.55rem;border-bottom:1px solid #dbe5e8;white-space:nowrap}th{background:#e7f0f0}
+</style>
+<header><h1>Afluencia histórica del Metro CDMX</h1>
+<p>Explora el cubo por periodo, línea y estación. El conjunto cubre la red metropolitana y no representa demanda exclusiva de Benito Juárez.</p></header>
+<main>
+<form id="form">
+ <label>Instantánea de datos<select id="snapshot" required></select></label>
+ <label>Análisis<select id="query"></select></label>
+ <label>Año (opcional)<input id="year" type="number" min="2000" max="2099" placeholder="2025"></label>
+ <label>Mes (1–12, opcional)<input id="month" type="number" min="1" max="12" placeholder="1"></label>
+ <label>Línea (opcional)<input id="line" placeholder="Línea 2"></label>
+ <label>Máximo de filas<input id="limit" type="number" min="1" max="100" value="20"></label>
+ <button>Consultar</button>
+</form>
+<section class="card"><p id="state" role="status">Selecciona una consulta.</p><canvas id="chart" aria-label="Gráfica de afluencia mensual"></canvas></section>
+<article class="card"><table id="result"></table></article>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const labels={tendencia_mensual:'Tendencia mensual',totales_linea:'Totales por línea',ranking_estaciones:'Ranking de estaciones',perfil_anual:'Perfil anual por estación'};
+const headings={year:'Año',month:'Mes',line:'Línea',station:'Estación',riders:'Afluencia acumulada',station_days:'Días estación',mean_per_station_day:'Media diaria por estación',days:'Días observados',months:'Meses observados',mean_daily:'Media diaria',weekend_ratio:'Razón fin de semana / semana',variation:'Variación relativa',zero_days:'Días sin afluencia'};
+const options=(id,rows)=>el(id).replaceChildren(...rows.map(([value,text])=>new Option(text,value)));
+function queryFields(){const q=el('query').value;el('year').required=q==='perfil_anual';el('month').disabled=q==='tendencia_mensual'||q==='perfil_anual';}
+function draw(rows){const c=el('chart'),ctx=c.getContext('2d'),width=c.clientWidth,height=260,ratio=window.devicePixelRatio||1;c.width=width*ratio;c.height=height*ratio;ctx.scale(ratio,ratio);ctx.clearRect(0,0,width,height);
+ if(el('query').value!=='tendencia_mensual'||!rows.length)return;const values=rows.map(r=>r.riders),min=Math.min(...values),max=Math.max(...values),left=56,right=16,top=20,bottom=34;
+ ctx.strokeStyle='#d3e1e4';ctx.fillStyle='#42606b';ctx.font='12px system-ui';for(let i=0;i<4;i++){const y=top+(height-top-bottom)*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(width-right,y);ctx.stroke();ctx.fillText(Math.round(max-(max-min)*i/3).toLocaleString('es-MX'),2,y+4);}
+ ctx.strokeStyle='#08766b';ctx.lineWidth=3;ctx.beginPath();values.forEach((value,i)=>{const x=left+(width-left-right)*i/Math.max(values.length-1,1),y=top+(height-top-bottom)*(max-value)/Math.max(max-min,1);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+ rows.forEach((row,i)=>{const x=left+(width-left-right)*i/Math.max(values.length-1,1);ctx.fillText(String(row.month),x-4,height-10);});}
+async function display(){const args=new URLSearchParams({query:el('query').value,snapshot:el('snapshot').value,year:el('year').value,month:el('month').disabled?'':el('month').value,line:el('line').value,limit:el('limit').value});el('state').textContent='Consultando…';el('result').replaceChildren();
+ try{const response=await fetch('/api/query?'+args),rows=await response.json();if(!response.ok)throw Error(rows.error);el('state').textContent=rows.length+' registros · red completa del Metro CDMX';draw(rows);if(!rows.length)return;
+ const keys=Object.keys(rows[0]),head=el('result').createTHead().insertRow();for(const key of keys){const th=document.createElement('th');th.textContent=headings[key]||key;head.append(th);}const body=el('result').createTBody();for(const row of rows){const tr=body.insertRow();for(const key of keys){const v=row[key];tr.insertCell().textContent=typeof v==='number'?v.toLocaleString('es-MX',{maximumFractionDigits:3}):v??'Sin dato';}}
+ }catch(error){el('state').textContent=error.message;draw([]);}}
+el('form').onsubmit=e=>{e.preventDefault();display();};el('query').onchange=queryFields;
+fetch('/api/menu').then(r=>r.json()).then(menu=>{options('snapshot',menu.snapshots.map(x=>[x,x.slice(0,12)+'…']));options('query',menu.queries.map(x=>[x,labels[x]||x]));queryFields();if(menu.snapshots.length)display();}).catch(e=>el('state').textContent=e.message);
+</script>
+</html>
