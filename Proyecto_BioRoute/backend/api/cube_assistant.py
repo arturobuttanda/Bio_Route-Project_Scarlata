@@ -298,7 +298,11 @@ def answer(
         if network is None:
             raise ValueError("El servidor no tiene configurada una red de líneas para calcular itinerarios.")
         return route_answer(network, request.question)
-    if re.search(r"\b(?:recomiend\w*|disen\w*|elige|selecciona) (?:un |el |una |la )?(?:plan|ruta)\b", text):
+    if re.search(
+        r"\b(?:recomiend\w*|disen\w*|elige|selecciona)\b.*\b(?:plan|ruta)\b"
+        r"|\b(?:cual es el mejor|que plan recomiend\w*|mejor plan)\b",
+        text,
+    ):
         return recommend_plan(database, request, scenarios)
     schema = Selection.model_json_schema()
     normalized = "".join(
@@ -318,8 +322,14 @@ def answer(
         f"Catálogo: {json.dumps({name: DESCRIPTIONS[name] for name in shortlist}, ensure_ascii=False)}\n"
         f"Pregunta: {json.dumps(request.question, ensure_ascii=False)}"
     )
+    fallback_note: str | None = None
     try:
         choice = Selection.model_validate_json(generate(prompt, schema=schema, max_tokens=100))
+    except ModelUnavailable:
+        if not matches:
+            raise
+        choice = Selection(query=matches[0], scenario=None, min_coverage=None)
+        fallback_note = "Ollama no disponible; consulta resuelta directamente desde el cubo DuckDB."
     except ValidationError as exc:
         raise ModelUnavailable("Ollama no devolvió una selección válida. Intenta reformular.") from exc
     if choice.query not in SQL:
@@ -342,6 +352,8 @@ def answer(
         "charts": CHARTS.get(choice.query, []),
         "interpretation": "",
     }
+    if fallback_note:
+        result["note"] = fallback_note
     if not rows:
         result["interpretation"] = "La consulta no devolvió filas para los filtros aplicados."
         return result

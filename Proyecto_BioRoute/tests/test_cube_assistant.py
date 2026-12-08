@@ -477,11 +477,21 @@ def test_safe_degradation_when_ollama_unavailable(
     assert rec_res["query"] == "plan_recomendado"
     assert "Se recomienda el plan" in rec_res["interpretation"]
 
-    # OLAP answer raises ModelUnavailable cleanly
+    # OLAP answer with QUERY_TERMS match degrades cleanly to DuckDB when Ollama is unavailable
+    fb_res = answer(
+        pilot_env["db"],
+        AssistantRequest(question="cobertura por metodo", filters=_filters(pilot_env)),
+        pilot_env["menu"],
+        pilot_env["network"],
+    )
+    assert fb_res["query"] == "cobertura"
+    assert "Ollama no disponible" in fb_res["note"]
+
+    # Ambiguous OLAP answer without QUERY_TERMS match raises ModelUnavailable cleanly
     with pytest.raises(ModelUnavailable):
         answer(
             pilot_env["db"],
-            AssistantRequest(question="cobertura por metodo", filters=_filters(pilot_env)),
+            AssistantRequest(question="Resume el comportamiento del piloto", filters=_filters(pilot_env)),
             pilot_env["menu"],
             pilot_env["network"],
         )
@@ -591,16 +601,41 @@ def test_dashboard_http_server_endpoints_and_assistant_statuses(
     )
     assert status_big == 400 and "8 KB" in err_big["error"]
 
-    # POST /api/assistant 503 when Ollama is unavailable
+    # POST /api/assistant degrades cleanly to DuckDB when QUERY_TERMS matches even if Ollama is down
     monkeypatch.setattr(
         cube_assistant,
         "generate",
         lambda *args, **kwargs: (_ for _ in ()).throw(ModelUnavailable("Ollama sin respuesta")),
     )
-    status_503, err_503 = _http_call(
+    status_fb, body_fb = _http_call(
         f"{base_url}/api/assistant",
         method="POST",
         body=json.dumps({"question": "cobertura por metodo", "filters": filters_dict}).encode(),
         content_type="application/json",
     )
+    assert status_fb == 200 and body_fb["query"] == "cobertura" and "Ollama no disponible" in body_fb["note"]
+
+    # POST /api/assistant returns 503 when Ollama is down and no QUERY_TERMS shortcut matches
+    status_503, err_503 = _http_call(
+        f"{base_url}/api/assistant",
+        method="POST",
+        body=json.dumps({"question": "Resume el comportamiento del piloto", "filters": filters_dict}).encode(),
+        content_type="application/json",
+    )
     assert status_503 == 503 and "Ollama" in err_503["error"]
+
+    # Recommend natural phrasing ("Recomienda el mejor plan...")
+    status_rec, body_rec = _http_call(
+        f"{base_url}/api/assistant",
+        method="POST",
+        body=json.dumps({"question": "Recomienda el mejor plan en nominal", "filters": filters_dict}).encode(),
+        content_type="application/json",
+    )
+    assert status_rec == 200 and body_rec["query"] == "plan_recomendado"
+
+    # GET /api/sensitivity
+    status_sens, body_sens = _http_call(
+        f"{base_url}/api/sensitivity?run_id={pilot_env['run_id']}&scenario=nominal"
+    )
+    assert status_sens == 200
+    assert "urban_priority" in body_sens and "seed_stability" in body_sens

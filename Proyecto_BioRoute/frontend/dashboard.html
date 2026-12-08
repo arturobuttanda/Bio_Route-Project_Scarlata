@@ -14,6 +14,10 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 .chart-row{display:grid;grid-template-columns:minmax(4rem,1fr) minmax(5rem,2fr) minmax(3rem,auto);gap:.5rem;align-items:center;margin:.35rem 0}
 .chart-row span:first-child{overflow-wrap:anywhere}.track{position:relative;height:.85rem;background:#dde8eb}
 .bar{position:absolute;height:100%;background:#087f70}.bar.negative{background:#a14432}.baseline{position:absolute;height:100%;width:1px;background:#173045}
+.preset-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0 .85rem}
+.preset-btn{width:auto;padding:.35rem .7rem;font-size:.86rem;font-weight:600;background:#fff0e6;color:#8a350d;border:1px solid #f3d3c2;border-radius:999px;cursor:pointer}
+.preset-btn:hover{background:#ffe1cf}
+.grid-2{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))}
 </style>
 <header><h1>Consultas de movilidad</h1>Benito Juárez · Cubo de planes de transporte</header>
 <main><p id="run-context"></p><p><a id="comparison-link" href="/comparacion" hidden>Comparar variantes de acceso al hospital</a></p><form id="form">
@@ -26,6 +30,12 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <h2>Asistente del cubo</h2>
 <p>Pregunta sobre el piloto. Los identificadores de corrida, plan, referencia y punto se toman de los controles de arriba.</p>
 <details id="route-help" hidden><summary>Lugares disponibles para itinerarios</summary><p>Ejemplo: Desde Miguel Laurent hacia Hospital General Xoco. Debo estar ahí a las 08:00.</p><p id="route-places"></p></details>
+<div class="preset-row" id="assistant-presets" aria-label="Preguntas de demostración">
+<button type="button" class="preset-btn" data-q="Recomienda el mejor plan para cubrir mayor cobertura en nominal">Recomienda el mejor plan</button>
+<button type="button" class="preset-btn" data-q="Compara cobertura y tiempo frente a Dijkstra en nominal">Compara vs Dijkstra</button>
+<button type="button" class="preset-btn" data-q="Muestra las brechas por tipo de equipamiento">Brechas por equipamiento</button>
+<button type="button" class="preset-btn" data-q="Itinerario desde Miguel Laurent hacia Hospital General Xoco saliendo a las 07:00">Itinerario a Xoco (07:00)</button>
+</div>
 <form id="assistant-form">
 <label>Pregunta<input id="assistant-question" maxlength="500" required placeholder="Compara cobertura y tiempo frente a Dijkstra en nominal"></label>
 <button id="assistant-submit" disabled>Consultar con Ollama</button>
@@ -35,6 +45,14 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <h3 id="assistant-title"></h3><p id="assistant-filters"></p><p id="assistant-interpretation"></p>
 <div id="assistant-charts"></div>
 <article><table id="assistant-table"></table></article>
+</div>
+</section>
+<section id="sensitivity-section" style="margin-top:2rem;padding-top:1.2rem;border-top:2px solid #cbd7dd">
+<h2>Sensibilidad por prioridad urbana y estabilidad multi-semilla</h2>
+<p>Contraste del piloto unitario (1×) frente a pesos sociales (Hospital 10×, Metro 3×, Metrobús 2×, Escuela 1×) y convergencia de NSGA-II / SPEA2 en 3 semillas.</p>
+<div class="grid-2">
+<div><h3>Prioridad urbana vs unitario</h3><article><table id="sensitivity-urban-table"></table></article></div>
+<div><h3>Estabilidad multi-semilla (42, 43, 44)</h3><article><table id="sensitivity-seed-table"></table></article></div>
 </div>
 </section>
 <section id="service-section" hidden style="margin-top:2rem;padding-top:1.2rem;border-top:2px solid #cbd7dd">
@@ -61,7 +79,10 @@ Object.assign(names,{
  auditoria_limite:'Auditoría del límite de viaje'
 });
 Object.assign(headings,{line:'Línea',stop_number:'Posición en la línea',node:'Nodo de parada',action:'Acción',
- stop_count:'Paradas del corredor',stops_with_coverage:'ID de paradas con cobertura',origen:'Origen',destino:'Destino',hora:'Hora'});
+ stop_count:'Paradas del corredor',stops_with_coverage:'ID de paradas con cobertura',origen:'Origen',destino:'Destino',hora:'Hora',
+ best_plan_id:'Mejor plan',unit_coverage_pct:'Unitaria (%)',weighted_coverage_pct:'Ponderada (%)',delta_weighted_pp:'Mejora (pp)',
+ hospital_cov:'Hospital',metro_cov:'Metro',metrobus_cov:'Metrobús',escuela_cov:'Escuelas',seeds:'Semillas',total_plans:'Planes',
+ min_best_pct:'Mín (%)',median_best_pct:'Mediana (%)',max_best_pct:'Máx (%)',std_pp:'Desv. (pp)',avg_best_time_s:'Tiempo medio (s)',exact_match_pct:'Óptimo exacto (%)'});
 let catalog;
 function loadPlans(){
   const rows=catalog.plans.filter(row=>row[0]===el('run').value);
@@ -97,7 +118,24 @@ async function display(){
    const response=await fetch('/api/query?'+args);const rows=await response.json();if(!response.ok)throw Error(rows.error);
    el('state').textContent=rows.length+' registros';renderTable('result',rows);
  }catch(error){el('state').textContent=error.message;}
+ displaySensitivity();
 }
+async function displaySensitivity(){
+ try{
+   const args=new URLSearchParams({run_id:el('run').value,scenario:el('scenario').value});
+   const response=await fetch('/api/sensitivity?'+args);
+   if(!response.ok)return;
+   const data=await response.json();
+   renderTable('sensitivity-urban-table',data.urban_priority||[]);
+   renderTable('sensitivity-seed-table',data.seed_stability||[]);
+ }catch(_err){}
+}
+el('assistant-presets').onclick=event=>{
+ const q=event.target?.dataset?.q;
+ if(!q)return;
+ el('assistant-question').value=q;
+ el('assistant-form').requestSubmit();
+};
 
 function renderCharts(specs, rows) {
  const target=el('assistant-charts');target.replaceChildren();
