@@ -6,7 +6,7 @@ import re
 import unicodedata
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -80,10 +80,17 @@ METRICS = {
 }
 
 
+class ChatTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=500)
+
+
 class AssistantRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     question: str = Field(min_length=1, max_length=500)
     filters: Filters
+    history: list[ChatTurn] = Field(default_factory=list, max_length=10)
 
 
 class Selection(BaseModel):
@@ -288,12 +295,88 @@ def recommend_plan(database: Path, request: AssistantRequest, scenarios: list[st
     }
 
 
+def _contextual_actions(text: str) -> list[dict[str, Any]]:
+    actions: list[dict[str, Any]] = []
+    if any(k in text for k in ("xoco", "hospital", "ruta", "traza", "propon", "sugiere", "guia", "como", "prueba", "hola")):
+        actions.append({
+            "label": "Trazar ruta Metro Mixcoac → Hospital Xoco (08:00)",
+            "type": "route",
+            "origin": "Mixcoac",
+            "destination": "Hospital General Xoco",
+            "hour": "08:00",
+        })
+    if any(k in text for k in ("trafico", "5 min", "simula", "propon", "sugiere", "guia", "como", "prueba", "hola")):
+        actions.append({"label": "Simular tráfico (+5 min)", "type": "traffic_step"})
+    if any(k in text for k in ("flota", "demanda", "cola", "simula", "propon", "sugiere", "guia", "prueba")):
+        actions.append({"label": "Simular demanda y flota (30 u.)", "type": "simulate_fleet", "fleet": 30})
+    if any(k in text for k in ("peso", "ponderacion", "sensibilidad", "semilla", "explica", "que hace")):
+        actions.append({"label": "Ver sensibilidad urbana en tablero", "type": "navigate", "href": "/#sensitivity-section"})
+    return actions[:3]
+
+
+def guide_answer(question: str, history: list[ChatTurn]) -> dict:
+    """Conversational guide and executable scenario proposer backed by local Ollama with safe fallback."""
+    text = normalize(question)
+    actions = _contextual_actions(text)
+    recent = "\n".join(f"{'Usuario' if t.role == 'user' else 'BioRoute'}: {t.text}" for t in history[-6:])
+    history_block = f"Historial reciente:\n{recent}\n" if recent else ""
+    prompt = (
+        "Eres el asistente guía de BioRoute (Benito Juárez, CDMX). Responde en español claro, directo y breve (máximo 4 líneas).\n"
+        "Capacidades reales del sistema:\n"
+        "- Mapa (/sandbox): traza rutas entre dos puntos en Benito Juárez respetando buffer de 400 m y tope 1.5x Dijkstra.\n"
+        "- Simular (/sandbox#simular): tráfico zonal cada 5 minutos y demanda/colas con flota limitada (ej. 30 unidades).\n"
+        "- Asistente (/): 13 consultas SQL OLAP en DuckDB, sensibilidad por prioridad urbana exploratoria (Hospital 10x, Metro 3x, Metrobús 2x, Escuela 1x) y 100% convergencia en semillas 42-44.\n"
+        "- Comparar (/comparacion) y Metro (/metro): contraste acceso Hospital Xoco y perfiles históricos.\n"
+        "Si el usuario pide guía o propuestas para ejecutar, sugiérele qué probar y menciónale los botones de acción debajo.\n"
+        f"{history_block}"
+        f"Pregunta actual: {question}"
+    )
+    note = None
+    try:
+        reply = generate(prompt, max_tokens=180)
+        if not reply:
+            raise ValueError("Respuesta vacía")
+    except (ModelUnavailable, ValueError):
+        note = "Ollama no disponible; guía generada con la referencia integrada de BioRoute."
+        if any(k in text for k in ("peso", "ponderacion", "sensibilidad")):
+            reply = (
+                "La ponderación (Hospital 10×, Metro 3×, Metrobús 2×, Escuela 1×) es una parametrización analítica exploratoria "
+                "para medir sensibilidad social: NSGA-II alcanza 16.80% vs 6.18% de Dijkstra con 100% convergencia en 3 semillas."
+            )
+        elif any(k in text for k in ("propon", "sugiere", "prueba")):
+            reply = (
+                "Te propongo 3 pruebas rápidas: (1) trazar una ruta hacia Hospital Xoco a las 08:00, "
+                "(2) avanzar el tráfico simulado 5 minutos y (3) correr la demanda de la hora con flota de 30 unidades."
+            )
+        else:
+            reply = (
+                "En BioRoute puedes: 1) trazar rutas en el Mapa con tope 1.5×, 2) simular tráfico cada 5 min y flota limitada en Simular, "
+                "y 3) consultar el cubo OLAP, sensibilidad urbana e itinerarios en Asistente. Usa los botones debajo para ejecutar directo."
+            )
+    result: dict[str, Any] = {
+        "query": "guia_interactiva",
+        "filters": {"modo": "conversacional", "turnos": len(history) + 1},
+        "rows": [],
+        "charts": [],
+        "interpretation": reply,
+        "actions": actions,
+    }
+    if note:
+        result["note"] = note
+    return result
+
+
 def answer(
     database: Path, request: AssistantRequest, menu: dict, network: ServiceNetwork | None = None
 ) -> dict:
     filters = request.filters
     scenarios = sorted({row[2] for row in menu["plans"] if row[0] == filters.run_id})
     text = normalize(request.question)
+    if re.search(
+        r"\b(?:guia\w*|ayuda\w*|como funciona|como uso|como usar|que hace|que puedo|propon\w*|sugier\w*|explica\w*|ponderacion\w*|para que sirve|hola|buenos dias|buenas)\b",
+        text,
+    ) and not re.search(r"\b(?:recomiend\w*|itinerario|desde .+ (?:a|hacia))\b", text):
+        return guide_answer(request.question, request.history)
     if re.search(r"\b(?:desde\b|estoy en\b|como (?:voy|llego)|itinerario\b|ruta de .+ (?:a|hacia) )", text):
         if network is None:
             raise ValueError("El servidor no tiene configurada una red de líneas para calcular itinerarios.")

@@ -639,3 +639,18 @@ def test_dashboard_http_server_endpoints_and_assistant_statuses(
     )
     assert status_sens == 200
     assert "urban_priority" in body_sens and "seed_stability" in body_sens
+
+    # Conversational guide with history + executable actions
+    status_guide, body_guide = _http_call(
+        f"{base_url}/api/assistant",
+        method="POST",
+        body=json.dumps({
+            "question": "Guíame y propón pruebas para ejecutar en el mapa",
+            "filters": filters_dict,
+            "history": [{"role": "user", "text": "Hola"}],
+        }).encode(),
+        content_type="application/json",
+    )
+    assert status_guide == 200
+    assert body_guide["query"] == "guia_interactiva"
+    assert len(body_guide.get("actions", [])) >= 1
