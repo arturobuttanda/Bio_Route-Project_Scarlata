@@ -717,7 +717,10 @@ aside:has(.sandbox-intro){grid-template-rows:auto auto minmax(0,1fr) auto auto}
 #map{background:transparent}
 body:has(.bio-shell) .map-panel{background:#f8f7f5}
 #route-cost{color:#9e3308;font-size:1.1rem}
-.bio-orb{position:absolute;z-index:650;right:19px;bottom:28px;width:38px;height:38px;border-radius:50%;border:1px solid #fff7f4;background:linear-gradient(140deg,#f28643,#aa3a17 55%,#633963);box-shadow:0 7px 20px #47255750;font-size:18px;display:grid;place-items:center;padding:0}
+.bio-orb{position:absolute;z-index:650;right:19px;bottom:28px;height:40px;padding:0 14px;border-radius:999px;border:1px solid #fff7f4;background:linear-gradient(135deg,#ed8a13,#c4470c 60%,#9e3308);color:#fff;box-shadow:0 7px 20px #30150855;font-size:.86rem;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer}
+.bio-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bio-action-btn{background:#c4470c;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:.78rem;font-weight:600;cursor:pointer}
+.bio-action-btn:hover{background:#a43406}
 .bio-chat{position:absolute;z-index:660;right:19px;bottom:96px;width:min(390px,calc(100% - 28px));height:min(490px,calc(100% - 110px));display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#fff;border:1px solid #e4dce8;border-radius:17px;box-shadow:0 14px 45px #30203935;overflow:hidden}
 .bio-chat[hidden]{display:none}.bio-chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid #ece4ec}.bio-chat-head strong{font-size:1rem}
 .bio-chat-head button{background:#f4edf4;color:#522e55}.bio-messages{overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
@@ -727,7 +730,7 @@ body:has(.bio-shell) .map-panel{background:#f8f7f5}
 .bio-kpis{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}.bio-kpis[hidden]{display:none}
 .bio-kpis div{padding:6px 9px;border:1px solid #eadce5;border-radius:8px;background:#faf6fa}
 .bio-kpis strong{display:block;font-size:1.15rem;color:#87380d}
-@media(max-width:700px){.bio-orb{bottom:23px;right:12px;width:40px;height:40px}.bio-chat{bottom:76px;right:12px;height:calc(100% - 80px)}}
+@media(max-width:700px){.bio-orb{bottom:23px;right:12px;height:38px;padding:0 12px}.bio-chat{bottom:76px;right:12px;height:calc(100% - 80px)}}
 
 /* Route sidebar */
 .map-tools{position:absolute;z-index:550;right:12px;top:12px;display:grid;justify-items:end;gap:6px}
@@ -910,11 +913,11 @@ input,select{accent-color:var(--bio-accent)}
 </fieldset>
 </div></details>
 </div>
-<button class="bio-orb" id="chat-orb" type="button" aria-label="Abrir asistente de BioRoute" aria-controls="map-chat" aria-expanded="false">✦</button>
+<button class="bio-orb" id="chat-orb" type="button" aria-label="Abrir asistente de BioRoute" aria-controls="map-chat" aria-expanded="false"><span>✦</span><span>Asistente</span></button>
 <section class="bio-chat" id="map-chat" aria-label="Chat de BioRoute" hidden>
-<div class="bio-chat-head"><strong>✦ Asistente de BioRoute</strong><button id="chat-close" type="button" aria-label="Cerrar chat">×</button></div>
-<div class="bio-messages" id="chat-log" role="log" aria-live="polite"><p class="bio-bubble">¿Qué quieres probar? Pregunta por un itinerario, la cobertura o una comparación de planes.</p></div>
-<div class="bio-chips" id="chat-examples"><button type="button" data-question="Desde Miguel Laurent hacia Hospital General Xoco. Debo estar ahí a las 08:00.">Llegar a las 08:00</button><button type="button" data-question="Compara las diferencias de cobertura y tiempo frente a Dijkstra en nominal.">Comparar planes</button><button type="button" data-question="Recomienda un plan de menor tiempo con al menos 10% de cobertura.">Buscar un plan</button></div>
+<div class="bio-chat-head"><strong>✦ Asistente guía · BioRoute</strong><button id="chat-close" type="button" aria-label="Cerrar chat">×</button></div>
+<div class="bio-messages" id="chat-log" role="log" aria-live="polite"><p class="bio-bubble">Hola, soy tu guía de BioRoute. Pídeme una explicación, propuestas para probar o dime qué ruta o simulación ejecutar directo en el mapa.</p></div>
+<div class="bio-chips" id="chat-examples"><button type="button" data-question="Guíame: ¿qué hace BioRoute y cómo uso este mapa?">Guíame</button><button type="button" data-question="Propón pruebas rápidas para ejecutar en el mapa y simulación.">Propón pruebas</button><button type="button" data-question="Traza una ruta desde Metro Mixcoac hacia Hospital General Xoco">Ruta a Xoco</button><button type="button" data-question="Simula demanda y flota">Simular flota</button></div>
 <form id="chat-form"><input id="chat-question" aria-label="Pregunta para BioRoute" placeholder="Escribe tu pregunta" maxlength="500" required><button id="chat-send" type="submit">Enviar</button></form>
 </section></section></main>
 <div id="route-loading" role="status" hidden><div><i class="spin"></i>Evaluando el trayecto
@@ -2358,17 +2361,88 @@ el('import-network').onchange=async event=>{
       +origin.label+' a '+destination.label+'. '+(currentRoute?'Salida simulada ['+departure+']. '+duration+'. ':'')+connectors;
   }
   let menu;
+  const history=[];
+  const remember=(role,text)=>{
+    if(!text)return;
+    history.push({role,text:String(text).slice(0,480)});
+    if(history.length>8)history.splice(0,history.length-8);
+  };
+  async function runAction(action){
+    if(action.type==='route'){
+      if(action.hour)get('route-hour').value=action.hour;
+      const summary=await drawChatRoute({origin:action.origin,destination:action.destination});
+      const b=message(summary,'assistant');
+      remember('assistant',summary);
+      return b;
+    }
+    if(action.type==='traffic_step'){
+      get('tab-route').click();
+      get('traffic-step').click();
+      const t=get('route-hour').value;
+      const msg='Avancé el tráfico simulado 5 minutos (hora actual: '+t+').';
+      remember('assistant',msg);
+      return message(msg,'assistant');
+    }
+    if(action.type==='simulate_fleet'){
+      get('tab-operation').click();
+      get('demand-simulation').open=true;
+      if(action.fleet!=null)get('request-fleet').value=String(action.fleet);
+      get('simulate-requests').click();
+      const msg='Ejecuté la simulación de demanda y despacho con flota de '+get('request-fleet').value+' unidades.';
+      remember('assistant',msg);
+      return message(msg,'assistant');
+    }
+    if(action.type==='navigate'&&action.href){
+      location.href=action.href;
+    }
+  }
+  function directMapCommand(question){
+    const q=normalize(question);
+    if(/\b(?:avanza|simula|ejecuta)\b.*\b(?:trafico|5 min|cinco min)\b/.test(q))return {type:'traffic_step'};
+    if(/\b(?:simula|ejecuta|corre)\b.*\b(?:flota|demanda|cola)\b/.test(q)){
+      const m=q.match(/\b(\d+)\s*(?:unidades|bus|buses)?\b/);
+      return {type:'simulate_fleet',fleet:m?Number(m[1]):30};
+    }
+    return null;
+  }
+  function attachActions(bubble,actions){
+    if(!Array.isArray(actions)||!actions.length)return;
+    const row=document.createElement('div');
+    row.className='bio-actions';
+    for(const action of actions){
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='bio-action-btn';
+      btn.textContent=action.label;
+      btn.onclick=async ()=>{
+        btn.disabled=true;
+        try{await runAction(action);}
+        catch(err){message(err.message,'assistant');}
+        finally{btn.disabled=false;log.scrollTop=log.scrollHeight;}
+      };
+      row.append(btn);
+    }
+    bubble.append(row);
+  }
   get('chat-form').onsubmit=async event=>{
     event.preventDefault();
     const question=input.value.trim(), send=get('chat-send');
     if(!question||send.disabled)return;
-    message(question,'user');input.value='';
+    message(question,'user');remember('user',question);input.value='';
     const reply=message('Consultando BioRoute…');
     send.disabled=true;
     try{
+      const cmd=directMapCommand(question);
+      if(cmd){
+        reply.remove();
+        await runAction(cmd);
+        return;
+      }
       const request=mapRequest(question);
       if(request){
-        reply.textContent=await drawChatRoute(request);
+        const text=await drawChatRoute(request);
+        reply.textContent=text;
+        remember('assistant',text);
         return;
       }
       if(location.protocol==='file:'){
@@ -2391,10 +2465,13 @@ el('import-network').onchange=async event=>{
       const plan=plans.find(row=>row[3]==='nsga2'&&row[1].endsWith(':1-1'))||plans[0];
       const filters={run_id:run,scenario,plan_id:plan?.[1]??null};
       const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({question,filters})});
+        body:JSON.stringify({question,filters,history:history.slice(0,-1)})});
       const result=await response.json();
       if(!response.ok)throw Error(result.error||'No se pudo completar la consulta.');
-      reply.textContent=result.interpretation;
+      const fullReply=[result.interpretation,result.note].filter(Boolean).join(' ');
+      reply.textContent=fullReply;
+      remember('assistant',fullReply);
+      attachActions(reply,result.actions);
       if(result.route?.stops?.length){
         const details=document.createElement('details');
         const summary=document.createElement('summary');summary.textContent='Ver paradas del itinerario';

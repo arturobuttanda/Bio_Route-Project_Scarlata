@@ -11,6 +11,7 @@ import duckdb
 from pydantic import ValidationError
 
 from backend.analytics.queries import SQL, Filters, query_cube
+from backend.analytics.sensitivity import seed_stability_summary, urban_priority_sensitivity
 from backend.analytics.service_query import ServiceNetwork, query_service_cube, service_choices
 from backend.api.cube_assistant import AssistantRequest, ModelUnavailable, answer
 from backend.api.ridership_dashboard import choices as metro_choices
@@ -142,6 +143,22 @@ def serve(
                     hour = int(params["hour"]) if params.get("hour") else None
                     records = query_service_cube(service_database, line=line, hour=hour)
                     body = json.dumps(records, ensure_ascii=False).encode()
+                except ValueError as exc:
+                    status = HTTPStatus.BAD_REQUEST
+                    body = json.dumps({"error": str(exc)}, ensure_ascii=False).encode()
+            elif url.path == "/api/sensitivity":
+                try:
+                    params = {k: v[-1] for k, v in parse_qs(url.query).items()}
+                    run_id = params.get("run_id") or ""
+                    scenario = params.get("scenario") or "nominal"
+                    valid_runs = {r[0] for r in menu["runs"]}
+                    if run_id not in valid_runs:
+                        raise ValueError("Corrida desconocida.")
+                    payload = {
+                        "urban_priority": urban_priority_sensitivity(database, run_id, scenario),
+                        "seed_stability": seed_stability_summary(database, run_id, scenario),
+                    }
+                    body = json.dumps(payload, ensure_ascii=False).encode()
                 except ValueError as exc:
                     status = HTTPStatus.BAD_REQUEST
                     body = json.dumps({"error": str(exc)}, ensure_ascii=False).encode()

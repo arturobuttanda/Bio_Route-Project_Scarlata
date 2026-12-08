@@ -95,17 +95,88 @@
       +origin.label+' a '+destination.label+'. '+(currentRoute?'Salida simulada ['+departure+']. '+duration+'. ':'')+connectors;
   }
   let menu;
+  const history=[];
+  const remember=(role,text)=>{
+    if(!text)return;
+    history.push({role,text:String(text).slice(0,480)});
+    if(history.length>8)history.splice(0,history.length-8);
+  };
+  async function runAction(action){
+    if(action.type==='route'){
+      if(action.hour)get('route-hour').value=action.hour;
+      const summary=await drawChatRoute({origin:action.origin,destination:action.destination});
+      const b=message(summary,'assistant');
+      remember('assistant',summary);
+      return b;
+    }
+    if(action.type==='traffic_step'){
+      get('tab-route').click();
+      get('traffic-step').click();
+      const t=get('route-hour').value;
+      const msg='Avancé el tráfico simulado 5 minutos (hora actual: '+t+').';
+      remember('assistant',msg);
+      return message(msg,'assistant');
+    }
+    if(action.type==='simulate_fleet'){
+      get('tab-operation').click();
+      get('demand-simulation').open=true;
+      if(action.fleet!=null)get('request-fleet').value=String(action.fleet);
+      get('simulate-requests').click();
+      const msg='Ejecuté la simulación de demanda y despacho con flota de '+get('request-fleet').value+' unidades.';
+      remember('assistant',msg);
+      return message(msg,'assistant');
+    }
+    if(action.type==='navigate'&&action.href){
+      location.href=action.href;
+    }
+  }
+  function directMapCommand(question){
+    const q=normalize(question);
+    if(/\b(?:avanza|simula|ejecuta)\b.*\b(?:trafico|5 min|cinco min)\b/.test(q))return {type:'traffic_step'};
+    if(/\b(?:simula|ejecuta|corre)\b.*\b(?:flota|demanda|cola)\b/.test(q)){
+      const m=q.match(/\b(\d+)\s*(?:unidades|bus|buses)?\b/);
+      return {type:'simulate_fleet',fleet:m?Number(m[1]):30};
+    }
+    return null;
+  }
+  function attachActions(bubble,actions){
+    if(!Array.isArray(actions)||!actions.length)return;
+    const row=document.createElement('div');
+    row.className='bio-actions';
+    for(const action of actions){
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.className='bio-action-btn';
+      btn.textContent=action.label;
+      btn.onclick=async ()=>{
+        btn.disabled=true;
+        try{await runAction(action);}
+        catch(err){message(err.message,'assistant');}
+        finally{btn.disabled=false;log.scrollTop=log.scrollHeight;}
+      };
+      row.append(btn);
+    }
+    bubble.append(row);
+  }
   get('chat-form').onsubmit=async event=>{
     event.preventDefault();
     const question=input.value.trim(), send=get('chat-send');
     if(!question||send.disabled)return;
-    message(question,'user');input.value='';
+    message(question,'user');remember('user',question);input.value='';
     const reply=message('Consultando BioRoute…');
     send.disabled=true;
     try{
+      const cmd=directMapCommand(question);
+      if(cmd){
+        reply.remove();
+        await runAction(cmd);
+        return;
+      }
       const request=mapRequest(question);
       if(request){
-        reply.textContent=await drawChatRoute(request);
+        const text=await drawChatRoute(request);
+        reply.textContent=text;
+        remember('assistant',text);
         return;
       }
       if(location.protocol==='file:'){
@@ -128,10 +199,13 @@
       const plan=plans.find(row=>row[3]==='nsga2'&&row[1].endsWith(':1-1'))||plans[0];
       const filters={run_id:run,scenario,plan_id:plan?.[1]??null};
       const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({question,filters})});
+        body:JSON.stringify({question,filters,history:history.slice(0,-1)})});
       const result=await response.json();
       if(!response.ok)throw Error(result.error||'No se pudo completar la consulta.');
-      reply.textContent=result.interpretation;
+      const fullReply=[result.interpretation,result.note].filter(Boolean).join(' ');
+      reply.textContent=fullReply;
+      remember('assistant',fullReply);
+      attachActions(reply,result.actions);
       if(result.route?.stops?.length){
         const details=document.createElement('details');
         const summary=document.createElement('summary');summary.textContent='Ver paradas del itinerario';
