@@ -241,5 +241,26 @@ El repositorio contiene pruebas automatizadas para componentes del proyecto. La 
 | outputs | Planificador, bases y evidencias de las corridas |
 | config | Configuración espacial y Docker |
 | docs y tests | Documentación y pruebas automatizadas |
+| docs/practica06 | Entregables finales de Práctica 6 (Reporte, Presentación, Acta y Guías PDF) |
+| practice06_scripts | Scripts reproducibles de generación de reportes, gráficas y empaquetado |
 
 [Índice de documentación](docs/README.md)
+
+---
+
+## 📦 Práctica 6 — Proyecto Integrador Final (Arquitectura de Minería de Datos)
+
+Integración completa de los módulos ETL, almacenamiento aislado en cuatro motores (`historico.duckdb`, `bj_catalog.duckdb`, `pilot/servicio.duckdb`, `corpus.sqlite`), cubos OLAP (`Lattice 2³` + 3 cubos piloto), optimización bioinspirada certificada (`NSGA-II` y `SPEA2` vs. búsqueda exacta `8×8`), clustering (`K-Means` + `DBSCAN`), tablero web con asistente RAG (`qwen2.5:3b`) y arquitectura serverless en **Google Cloud Platform** (Actividad Extra 24).
+
+### Resultados verificados
+- **ETL Metro CDMX (2021–2026):** `415,350` registros auditados (`0` inválidas, `0` duplicados, `0` conflictos), `12` líneas, `449` pares.
+- **Red Peatonal OSM (`EPSG:32614`):** `23,334` nodos, `58,258` aristas, `95.54 %` componente mayor (`LSCC`), `427` POIs en Benito Juárez (`+500 m`).
+- **Optimización Multiobjetivo (`run_id = 8060b0ba42bb1775`):** cobertura peatonal sube de `3.98 %` (Dijkstra) a **`12.88 %`** (`55/427` POIs, **`+3.24×`**) con **`0` excesos `> 1.5×`** (`max_ratio = 1.4572`) y `100 %` del óptimo exacto en 3 semillas.
+- **Clustering Metro 2025 (`195` pares):** `K-Means` (`k=2`, Silhouette `0.796`) + `DBSCAN (eps=1.2)` aíslan `7` estaciones atípicas reales ligadas a cierres de Línea 1.
+- **Calidad y RAG:** `42/42` pruebas `pytest` en verde, `0` errores `ruff`, `12/12` consultas RAG aprobadas.
+
+### Documentos incluidos en `docs/practica06/`
+- [Reporte Final (PDF)](docs/practica06/Entregable1_BioRoute_Movilidad_Benito_Juarez.pdf) — 5 Capítulos / 24 puntos + Actividad Extra 24 (GCP)
+- [Presentación Ejecutiva (PDF)](docs/practica06/Entregable4_PresentacionFinal_BioRoute.pdf) — 14 diapositivas
+- [Acta Constitutiva Final (PDF)](docs/practica06/Entregable2_ActaConstitutiva.pdf)
+- [Guía Detallada de Exposición (PDF)](docs/practica06/Guia_Detallada_Exposicion_BioRoute.pdf) · [Guía Rápida y Pitch (PDF)](docs/practica06/Guia_Estudio_Exposicion_BioRoute.pdf) · [Guía Técnica de Implementación (PDF)](docs/practica06/Guia_Tecnica_Implementacion_BioRoute.pdf)
