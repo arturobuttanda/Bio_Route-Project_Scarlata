@@ -24,6 +24,8 @@ input[type=number]{width:100%;font:inherit}button{padding:8px 10px;font-weight:6
 #points{height:auto;max-height:9rem;border:1px solid #d6e1e5;border-radius:6px}#points label{padding:2px 4px;margin:3px 0}
 .map-panel{position:relative;display:grid;grid-template-rows:minmax(0,1fr);min-height:0}
 .time-card{position:absolute;top:12px;left:57px;z-index:500;background:#fff;padding:8px 12px;border-radius:8px;box-shadow:0 2px 10px #17304524;pointer-events:none;font-variant-numeric:tabular-nums}
+#tab-network[hidden]{display:none}
+body.simulation-view :is(#time-card,.leaflet-routeBuffer-pane,.leaflet-primary-route-pane,.terminal-pin,.route-delay){display:none}
 .time-card p{margin:0}.time-card p+p{margin-top:3px}
 #status{font-weight:650;margin:0;padding:8px 14px;border-top:1px solid #d6e1e5}
 #stop-count{margin:3px 0;color:#46616e}#map{min-height:0;background:#edf2f3}
@@ -122,7 +124,7 @@ main>aside #calculate{background:#a9400a;color:white}
 <style>body:has(#template-notice:not([hidden])) main{display:none}</style>
 <main><aside>
 <div class="sandbox-intro"><h2>Planificador de rutas</h2><p>Benito Juárez · Sandbox de movilidad</p></div>
-<div class="tabs" aria-label="Herramientas del mapa"><button id="tab-route" aria-pressed="true">Ruta</button><button id="tab-operation" aria-pressed="false">Demanda y flota</button><button id="tab-network" aria-pressed="false">Líneas</button></div>
+<div class="tabs" aria-label="Herramientas del mapa"><button id="tab-route" aria-pressed="true">Ruta</button><button id="tab-operation" aria-pressed="false">Demanda y flota</button><button id="tab-network" aria-pressed="false" hidden>Líneas</button></div>
 <div class="controls"><section id="route-panel">
 <div class="route-hour-heading"><label for="route-hour">Hora de salida</label><input id="route-hour" type="time" min="05:00" max="23:59" value="06:00"></div>
 <input id="route-hour-slider" aria-label="Hora de salida" type="range" min="300" max="1439" step="1" value="360">
@@ -407,6 +409,8 @@ L.polyline(data.edges.map(([u,v])=>[data.nodes[u],data.nodes[v]]),{
   renderer,color:'#819098',weight:1,opacity:.35,interactive:false
 }).addTo(map);
 const overlay=L.layerGroup().addTo(map);
+map.createPane('primaryRoute').classList.add('leaflet-primary-route-pane');
+map.getPane('primaryRoute').style.zIndex='410';
 map.createPane('routeBuffer');
 map.getPane('routeBuffer').style.zIndex='390';
 map.getPane('routeBuffer').style.pointerEvents='none';
@@ -754,7 +758,7 @@ function updateJourney(clock){
   const prefix=route.path.slice(0,next+1);
   if(prefix.length>1){
     // Once an edge has been entered, keep it committed until its next junction.
-    L.polyline(prefix.map(node=>data.nodes[node]),{color:'#526777',weight:4,dashArray:'4 6'}).addTo(completedRoute);
+    L.polyline(prefix.map(node=>data.nodes[node]),{pane:'primaryRoute',color:'#526777',weight:4,dashArray:'4 6'}).addTo(completedRoute);
     for(const id of selected){
       const point=data.metric_points[id];
       if(prefix.slice(1).some((node,i)=>
@@ -869,7 +873,7 @@ async function calculate(note=''){
   }
   const eligible=status==='within';
   const line=L.polyline(route.path.map(id=>data.nodes[id]),{
-    color:eligible?'#cf4e13':'#6a3a83',opacity:.95,weight:6,dashArray:eligible?null:'9 7'
+    pane:'primaryRoute',color:eligible?'#cf4e13':'#6a3a83',opacity:.95,weight:6,dashArray:eligible?null:'9 7'
   }).addTo(overlay);
   
   currentRoute={...route,eligible,scenario,departure};
@@ -933,7 +937,7 @@ function clearBuffer(){
 }
 function updateBuffer(){
   if(!bufferLine)return;
-  if(!el('show-buffers').checked){bufferLine.remove();return;}
+  if(location.hash==='#simular'||!el('show-buffers').checked){bufferLine.remove();return;}
   const center=map.getSize().divideBy(2);
   const meters=map.distance(map.containerPointToLatLng(center),map.containerPointToLatLng(center.add([100,0])));
   bufferLine.setStyle({weight:200*data.budget/meters}).addTo(map);
@@ -1096,6 +1100,8 @@ el('simulate-requests').onclick=async()=>{
     }))continue;
     origins.push(node);
   }
+  if(location.hash!=='#simular')location.hash='#simular';
+  syncRouteVisibility();
   const button=el('simulate-requests');button.disabled=true;
   el('demand-kpis').hidden=true;
   demandMap.clearLayers();el('demand-results').replaceChildren();
@@ -1244,6 +1250,13 @@ el('open-route').onchange=async event=>{
   }finally{input.value='';}
 };
 
+function syncRouteVisibility(){
+  const simulation=location.hash==='#simular';
+  document.body.classList.toggle('simulation-view',simulation);
+  updateBuffer();
+}
+window.addEventListener('hashchange',syncRouteVisibility);
+syncRouteVisibility();
 loadDemo();
 </script>
 <script>

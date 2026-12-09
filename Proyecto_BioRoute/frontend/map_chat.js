@@ -30,6 +30,15 @@
       else link.removeAttribute('aria-current');
     }
   };
+  for(const link of document.querySelectorAll('.bio-shell a[data-view="sandbox"], .bio-shell a[data-view="simular"]')){
+    link.addEventListener('click',event=>{
+      if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      const next=link.dataset.view==='simular'?'#simular':'';
+      if(location.hash===next)activate();
+      else location.hash=next;
+    });
+  }
   if(location.hash==='#simular')activate();
   window.addEventListener('hashchange',activate);
   const normalize=text=>text.split(/[\u00b7\u2022]/)[0].normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
